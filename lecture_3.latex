@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+
+\title{Lecture 3}
+\author{Gidon Rosalki}
+\date{2024-11-06}
+
+
+\begin{document}
+\maketitle
+\section{Greedy algorithms} % (fold)
+\label{sec:Greedy algorithms}
+\subsubsection{Fractional knapsack cont.} % (fold)
+\label{sec:Fractional knapsack cont.}
+Input: $W$ the total possible weight of the knapsack, $n$ pairs of numbers $\left(v_1, w_1\right), \dots, \left(v_n, w_n\right)$,
+where $v_i$ is the value of the $i$-th item, and $w_i$ is the weight of the $i$-th
+item. The items may be split up. \\
+Output: A list of numbers $0 \leq x_1, \dots, x_n$, where $x_i$ is the amount of
+the $i$-th item we are taking, such that $\displaystyle\sum_{i = 1}^{n}x_i w_i \leq W$,
+and such that $\displaystyle\sum_{i = 1}^{n}x_i v_i$ is maximal.
+
+Iterative solution to the problem:
+\begin{enumerate}
+    \item Process the initial data: Calculate the value $r_i = \displaystyle\frac{v_i}{w_i}$
+        and sort the items in descending order according to the values $r_1 \geq \dots \geq r_n$
+    \item Initialisation: We will initialise the knapsack as empty
+    \item Iteration: We will pass over the items in descending order, and at every step
+        we will insert \textbf{as much as possible} of the item into the knapsack
+    \item End: When the bag is full, or we are out of items, we stop.
+\end{enumerate}
+We will prove the optimality of the greedy solution through the following equivalence:
+We will show that if at any given step we do not choose the greedy choice, then
+we should switch to the greedy choice, since we will get a better solution by
+doing so. We will call this theorem \textbf{the switching lemma}.
+
+\begin{theorem}[Switching theorem]
+    We will assume that all of the calculated values of items are
+    different, and greater than 0: $r_1 > \dots > r_n > 0$. \\
+    In this lemma, we want to show that if for a given step $j$ we have not chosen
+    the maximal choice, we will not make it to the optimal solution. \\
+
+    Formal definition: Let there be $y = y_1, \dots, y_n$ correct solutions for the problem.
+    We shall assume that there exist the indices $1 \leq j \leq n$ such that $y_j < 1$,
+    and also that the sum $\displaystyle\sum_{i = 1}^{j}y_i w_i < W$. Therefore,
+    there exists a correct solution $z = z_1, \dots, z_n$ such that for every
+    $1 \leq i \leq j - 1$ it is true that $z_i = y_i \land z_j > y_j$, and also
+    that $\displaystyle\sum_{i = 1}^{n}z_i v_i > \displaystyle\sum_{i = 1}^{n}y_i v_i$.
+
+    Proof: We will split into 2 situations: \\
+    (We shall assume overall that $\displaystyle\sum_{i = 1}^{n}w_i > W$. We
+    will not prove the first situation, it is similar and easier.) \\
+    \begin{enumerate}
+        \item $\displaystyle\sum_{i = 1}^{n}y_i w_i < W$
+        \item $\displaystyle\sum_{i = 1}^{n}y_i w_i = W$ \\
+            From now we will assume that $\displaystyle\sum_{i = 1}^{n}y_i w_i = W$.
+            According to the assumption of the lemma, $\displaystyle\sum_{i = 1}^{j} y_i w_i < W$.
+            Therefore, there exists $j < k \leq n$ such that $y_k > 0$. We will define
+            $d_j = \left(1 = y_j\right) w_j$ as the weight of the $j$-th item
+            that remains outside of the knapsack. We will define $d_k = y_k \cdot w_k$
+            as the weight of the $k$-th item within the knapsack. We will define
+            $0 < d = \min(d_j, d_k)$. We will define a new solution: $z = z_1, \dots, z_n$
+            in the following method: $\forall i \ne j,k\ z_i = y_i$. $z_j = y_j + \displaystyle\frac{d}{w_j}$, and
+            $z_k = y_k - \displaystyle\frac{d}{w_k}$.
+    \end{enumerate}
+\end{theorem}
+% subsubsection Fractional knapsack cont. (end)
+% section Greedy algorithms (end)
+
+
+\end{document}

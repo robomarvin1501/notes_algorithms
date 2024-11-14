@@ -1,0 +1,129 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+
+\title{Lecture 2}
+\author{Gidon Rosalki}
+\date{2024-11-03}
+
+
+\begin{document}
+\maketitle
+\section{Greedy algorithms} % (fold)
+\label{sec:Greedy algorithms}
+These are generally iterative, such that at every step we will achieve a local maximum.
+
+Example 1: Fractional knapsack. \\
+A thief enters a shop, and has a bag which can only contain up to a certain amount.
+The thief wants to take the exact amount, and the items can be separated (for example,
+3kg of nuts). \\
+Input: $n$ = the number of items in the shop, $W$ - the weight he can take, and $n$ is
+made up of pairs of items $(v_1, w_1), \dots, (v_n, w_n)$ such that $v_i$ is the
+$i$-th value, and $w_i$ is the weight of said value. \\
+Output: A list of $n$ numbers $0 \leq x_1, \dots, x_n \leq 1$, where $x_i$ is the parts
+of the $i$-th item, which is to say the part of the item that we will put into the bag
+such that $\displaystyle\sum_{i=1}^{n}x_i \cdot w_i \leq W$ and such that $\displaystyle\sum_{i=1}^{n}x_i \cdot v_i$
+is maximal. \\
+Example: $n=3, W = 50$. $(120, 30), (100, 20), (60, 10)$. \\
+Solution 1: $x_1 = 1, x_2 = 1, x_3 = 0$. Total sum: $1 \cdot 30 + 1 \cdot 20 + 0 \cdot 10 = 50 = W$.
+Total value: $1 \cdot 120 + 1 \cdot 100 + 0 \cdot 60 = 220$. \\
+Solution 2: Greedy solution - prefer the items that have a greater value per unit weight.
+We will calculate the values of the items: $r_1 = \displaystyle\frac{120}{30} = 4, r_2 = 5, r_3 = 6$.
+The greedy solution: $x_3 = 1, x_2 = 1, x_1 = \displaystyle\frac{50 - 10 - 20}{30} = \frac{2}{3}$.
+Total sum: $\frac{2}{3} \cdot 120 + 1 \cdot 100 + 1 \cdot 60 = 240$. Since $240 > 220$
+we know that this solution is superior. \\
+The greedy solution in general terms: We are given $(v_1, w_1), (v_2, w_2), (v_3, w_3), W$. \\
+Situations:
+\begin{enumerate}
+    \item A \textbf{simple edge case} is that $\displaystyle\sum_{i = 1}^{n}w_i \leq W$, in this case we will
+        define $x_1 = \dots = x_n = 1$.
+    \item Let us assume from now that $\displaystyle\sum_{i = 1}^{n}w_i > W$.
+        \begin{enumerate}
+            \item We will calculate the values per unit of eah item, and define
+                $r_i = \displaystyle\frac{v_i}{w_i}$.
+            \item We will order the items in descending order according to the
+                unit values, so we will now assume that $r_1 \geq \dots \geq r_n \geq 0$.
+            \item There exsts an index $0 \leq t \leq n - 1$ such that $\displaystyle\sum_{i = 1}^{t}w_i \leq W$
+                however $\displaystyle\sum_{i = 1}^{t + 1}w_i > W$. We will define
+                $x_1 = \dots = x_t$, and $x_{t + 1} = \displaystyle\frac{W - \displaystyle\sum_{i = 1}^{t}w_i}{w_{t + 1}}$,
+                and $x_{t + 2} = \dots = x_n = 0$. We will return $x_1, \dots, x_n$,
+                and that is the end of the algorithm.
+        \end{enumerate}
+\end{enumerate}
+
+\begin{theorem}[The greedy solution is correct and optimal.]
+    We need to prove that all the numbers $0 \leq x_1, \dots, x_n \leq 1$,
+    and that $\displaystyle\sum_{i = 1}^{n}x_i w_i \leq W$. \\
+    Based off the definition of the greedy solution above, we defined $x_1 = \dots = x_t = 1$,
+    and are therefore in the range $\left[0, 1\right]$. Additionally, we defined $x_{t + 2}, \dots, x_n = 0$,
+    which is also by definition in the range $\left[0, 1\right]$. We are left with proving
+    $x_{t + 1} = \displaystyle\frac{W - \displaystyle\sum_{i = 1}^{t}w_i}{w_{t + 1}}$ to
+    be in that range.
+    $0 = \displaystyle\frac{0}{w_{t + 1}}= \displaystyle\frac{\displaystyle\sum_{i = 1}^{t}w_i - \displaystyle\sum_{i = 1}^{t}w_i}{w_{t + 1}}\leq \displaystyle\frac{W - \displaystyle\sum_{i = 1}^{t}w_i}{w_{t + 1}} <
+    \displaystyle\frac{\displaystyle\sum_{i = 1}^{t + 1}w_i - \displaystyle\sum_{i = 1}^{t}w_i}{w_{t + 1}} = \displaystyle\frac{w_{t + 1}}{w_{t + 1}}= 1$
+
+    Constraining the weight: We will show that $\displaystyle\sum_{i = 1}^{n}x_i w_i \leq W$. \\
+    $\displaystyle\sum_{i = 1}^{n}x_i w_i = \displaystyle\sum_{i = 1}^{t}x_i w_i + x_{t + 1} w_{t + 1} + \displaystyle\sum_{j = t + 2}^{n}x_j w_j
+    = \displaystyle\sum_{i = 1}^{t}1 w_i + \displaystyle\frac{W - \displaystyle\sum_{i = 1}^{t}w_i}{w_{t + 1}} + \displaystyle\sum_{j = t + 2}^{n}0 \cdot w_j
+    = \displaystyle\sum_{i = 1}^{t}w_i + \left(W - \displaystyle\sum_{i = 1}^{t}w_i\right) + 0 = W$.
+
+    Optimality: Let there be $y_1, \dots, y_n$ a legal solution. We will show that
+    $\displaystyle\sum_{i = 1}^{n}x_i v_i \geq \displaystyle\sum_{i = 1}^{n}y_i v_i$.
+    We will calculate the difference: $\displaystyle\sum_{i = 1}^{n}x_iv_i - \displaystyle\sum_{i = 1}^{n}y_i v_i
+    = \displaystyle\sum_{i = 1}^{n}(x_i - y_i) v_i = \displaystyle\sum_{i = 1}^{t}(x_i - y_i)v_i + (x_{t + 1} - y_{t + 1})v_{t + 1} + \displaystyle\sum_{j = t + 2}^{n}(x_j - y_j) v_j
+    = \displaystyle\sum_{i = 1}^{t}(x_i - y_i)w_i r_i + (x_{t + 1} - y_{t + 1})w_{t + 1} r_{t + 1} + \displaystyle\sum_{j = t + 2}^{n}(x_j - y_j)w_j r_j
+    \geq \displaystyle\sum_{i = 1}^{t}(x_i - y_i)w_i r_{t + 1} + (x_{t + 1} - y_{t + 1})w_{t + 1} r_{t + 1} + \displaystyle\sum_{j = t + 2}^{n}(x_j - y_j)w_j r_{t + 1}
+    = r_{t + 1} \cdot \left(\displaystyle\sum_{i = 1}^{t}\left(x_i - y_i\right)w_i + \left(x_{t + 1} - t_{t + 1}\right)w_{t + 1} + \displaystyle\sum_{j = t + 2}^{n}(x_j - y_j) w_j\right)
+    = r_{t + 1} \cdot \displaystyle\sum_{i = 1}^{n}(x_i - y_i) w_i
+    = r_{t + 1} \cdot \left(\displaystyle\sum_{i = 1}^{n}x_i w_i - \displaystyle\sum_{i = 1}^{n}y_i w_i\right)
+    = r_{t + 1} \cdot \left(W - \displaystyle\sum_{i = 1}^{n}y_i w_i\right) \geq 0$
+
+    Runtime: $\Theta(n \log(n))$, because the expensive part is the sorting.
+
+    We will consider the algorithm in a different way, through pseudo-code.
+    \begin{enumerate}
+        \item Preprocessing: We will calculate the weighted unit values $r_i = \displaystyle\frac{v_i}{w_i}$,
+            we will sort them in descending order according to the calculated $r$ values.
+        \item Startup: We will begin the bag as empty.
+        \item Iteration: We will pass over the items according to the order,
+            and at every step we will count how many items we have passed over.
+        \item End: When the bag is full, or we have finished the list, we will stop and return
+            the bag.
+    \end{enumerate}
+    We have written the algorithm as an iterative algorithm. At every step we know
+    exactly what needs to be done according to the simple greedy principle.
+
+    We are solving optimisation problems, and every problem defines its own lawful
+    solutions. In this case, $\mathcal{S} = (x_1, \dots, x_n) \in \R^n \land \forall i \in [n] 0 \leq x_i \leq 1 \land \displaystyle\sum_{i = 1}^{n}x_i v_i \leq W$
+    and the value function $f: \mathcal{S} \to \R$ it is true that $f(x) = \displaystyle\sum_{i = 1}^{n}x_i v_i$ and we
+    are searching the maximum of the function $f$ on $\mathcal{S}$.
+\end{theorem}
+
+Question: Between all the rectangles in a given scope, which is the rectangle with
+a maximum area? \\
+We know the inequality $\left(\displaystyle\frac{a + b}{2}\right)^2 \geq ab$, and
+from this we can find out solution.
+
+% section Greedy algorithms (end)
+
+
+\end{document}

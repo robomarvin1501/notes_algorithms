@@ -1,0 +1,159 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+
+\title{Tutorial 1}
+\author{Gidon Rosalki}
+\date{2024-11-07}
+
+
+\begin{document}
+\maketitle
+Note: In this course $\N$ includes 0.
+\section{Induction} % (fold)
+\label{sec:Induction}
+What is this concept? Given a theorem, applied to natural numbers, which holds
+true for some base case, we assume it to be true for some $k$, and given that
+assumption, we will use it to prove for the $k + 1$ case. This then works for all
+$n$, since we've proven it for some $k$, and for $k + 1$, and then for any given
+value, we may walk it back to our base case, knowing for any given $n$, the case
+$n + 1$ is true.
+
+\begin{theorem}[]
+    Let there be a non directed graph $G = \langle V, E \rangle $, with $|V| = n$
+    nodes. If
+    \begin{enumerate}
+        \item $n \geq 3$
+        \item $\forall v \in V\ \deg(v) \geq 2$
+    \end{enumerate}
+    then for all $n \geq 3$ there exists in $G$ a cycle of length 3. This is not
+    true, consider a square. We shall try and prove it anyway,to see where
+    the proof falls down.
+
+    \begin{proof}[Proof]
+        Basis: $n = 3$ trivial, only one option. \\
+        We will assume this to be true for $k < n$, and we will prove it
+        for $k = n$. \\
+        Let us build a graph, $G_{n - 1}$ that enables the requirements,
+        at size $n - 1$. We will then add a node, and connect it to 2 other
+        randomly chosen nodes, and call this new graph $G_n$. This graph will
+        enable the requirement, since it will contain the same cycle as there
+        was in $G_{n - 1}$. \\
+        This proof is incorrect since it assumes for a specific case, and not for
+        a sufficiently general case.
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[]
+    For every natural number, it can be made from the sum of different powers of 2.
+    \begin{proof}[Proof ]
+        Basis: $n = 1 = 2^0$. \\
+        Induction assumption: We shall assume it to be true for $k < n$,
+        and prove it for $k = n$. \\
+        We will split into different cases:
+        \begin{enumerate}
+            \item $n + 1$ is odd: According to the inductive assumption, $n = 2^{p_1} + 2^{p_2} + \dots + 2^{p_i}$.
+                We will incorrectly assume that there exists $p = 0$ in the powers. Since for
+                every $j > 0$ it is true that $2^j$ is even, then we may
+                write $n$ as the sum of even numbers, and $2^0$. Therefore we will say that the
+                sum of an even number, and an odd number comes out as odd, and we
+                have got a contradiction. Therefore, $p = 0$ is not in the powers,
+                and we can add it: $n + 1 = 2^0 + n = 2^0 + 2^{p_1} + \dots + 2^{p_i}$.
+            \item $n + 1$ is even. In this case $\displaystyle\frac{n + 1}{2}$ is
+                a whole number. According to the inductive assumption, $\displaystyle\frac{n + 1}{2} = 2^{p_1} + \dots + 2^{p_i}
+                \implies n + 1 = 2(2^{p_1} + \dots + 2^{p_i}) = 2^{p_1 + 1} + \dots + 2^{p_i + 1}$,
+                and this is a sum of different powers of 2.
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+% section Induction (end)
+
+\section{Asymptotic limits} % (fold)
+\label{sec:Asymptotic limits}
+Let there be $f:\N \to \R^+$, a function that defines the runtime of some
+algorithm. Let there be $g:\N \to \R^+$.
+\begin{enumerate}
+    \item "$f \geq g$": We will say that $g$ is the \textbf{bottom limit} of $f$,
+        and we will write $f(n) = \Omega(g(n))$ if there exists $n_0 \in \N,\ c > 0$
+        such that $\forall n > n_0,\ c \cdot g(n) \leq f(n)$
+    \item "$f \leq g$": We will say that $g$ is the \textbf{upper limit} of $f$,
+        and we will write $f(n) = O(g(n))$ if there exists $n_0 \in \N,\ c > 0$
+        such that $\forall n > n_0,\ c \cdot g(n) \geq f(n)$
+    \item "f = g" If $f(n) = O(g(n))$ and $f(n) = \Omega(g(n))$ then we will say that
+        $f(n) = \Theta(g(n))$
+\end{enumerate}
+
+\subsubsection{Examples} % (fold)
+\label{sec:Examples}
+\begin{enumerate}
+    \item $500 \sqrt{n} = O(n)$ \\
+        $n_0 = 1,\ c = 500: 500 \sqrt{n} \leq 500 \cdot n = c \cdot n$
+    \item $10n \log(\log(n)) = \Omega(n)$ \\
+        $n_0 = 4, c = 10:\ 10n \log(\log(n)) \geq 10n \cdot 1 = c \cdot n$
+    \item $n \log(n) + 20n^2 = \Theta(n^2)$ \\
+    \item $\log_{10}(n) = \Theta(\log_2(n))$
+        Because $\log_{10}(n) = \displaystyle\frac{\log_2(n)}{\log_2(10)} = c$
+\end{enumerate}
+% subsubsection Examples (end)
+
+\subsubsection{Analysing runtime} % (fold)
+\label{sec:Analysing runtime}
+An algorithm that "runs in polynomial time based off the length of the input"
+(polynomial algorithm). This is when there exists some $m \in \N$ such that
+$f(n) = O(n^m)$. In this course we will say that an algorithm is "efficient"
+if it runs in polynomial time. \\
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+         & Size of input & Runtime & Efficient? \\ \hline
+         Merge sort & $O(n)$ & $O(n \log(n))$ & Yup \\ \hline
+         Binary search & $O(n)$ & $O(\log(n))$ & Yup \\ \hline
+         Kruskal & $O(|V| + |E|)$ & $O(|E|\log(|E|))$ & Yup \\ \hline
+         Prime factorisation & $O(n)$ & $O(\log(n))$ & Yup \\ \hline
+    \end{tabular}
+    \caption{}
+\end{table}
+
+\subsubsection{Finding a minimal spanning tree - Kruskal} % (fold)
+\label{sec:Finding a minimal spanning tree - Kruskal}
+Input: A connected weighted graph $G = \langle V, E \rangle,\ w:E \to \R^+ $. \\
+Output: The minimum spanning tree $T \subseteq G$. \\
+
+Kruskal: \\
+Preprocessing: Sort the edges $E$ in ascending order. $O(|E| \log(|E|))$ \\
+Initialisation: $T = \emptyset$ $O(1)$ \\
+Iteration: We will iterate over the edges, if the edge does not create a cycle,
+then we will add it to $T$. $O(|E|)$ \\
+Return: $T$ \\
+Overall: $O(|E| \log(|E|))$
+% subsubsection Finding a minimal spanning tree - Kruskal (end)
+
+\subsubsection{Prime factorisation} % (fold)
+\label{sec:Prime factorisation}
+Input: Whole positive number $n = \displaystyle\Pi_{i = 1}^{k} p_i^{m_i}$. \\
+Output: $L = \left\{p_1, \dots, p_l\right\}$ \\
+
+% subsubsection Prime factorisation (end)
+% subsubsection Analysing runtime (end)
+% section Asymptotic limits (end)
+\end{document}

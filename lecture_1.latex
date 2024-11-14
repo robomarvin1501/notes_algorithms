@@ -1,0 +1,84 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+
+\title{Lecture 1}
+\author{Gidon Rosalki}
+\date{2024-10-30}
+
+
+\begin{document}
+\maketitle
+How do we solve a problem in algo? \\
+\begin{itemize}
+    \item Know the solution.
+    \item Reduce the problem to a simpler problem where the solution is known.
+    \item Iterative solution, optimal locational improvements.
+    \item Split the problem into smaller problems that are simpler.
+    \item Use of randomness.
+    \item Identify that there is no efficient solution (at which point we will
+        search for an approximate solution).
+    \item We have no idea. Whatsoever. Fiddlesticks.
+\end{itemize}
+
+\section{Example 0} % (fold)
+\label{sec:Example 0}
+Given $n$ \textbf{whole} numbers $a_1, \dots, a_n$, are there 2 numbers within that
+sum to 2024?
+\begin{itemize}
+    \item Solution 1: go over all the pairs $1 \leq i \leq j \leq n$ and check
+        if $a_i + a_j = 2024$. \\
+        Runtime: $\Theta(n^2)$
+    \item Solution 2: We will sort the numbers such that we get $a_1 \leq \dots \leq a_n$,
+        and then for every $1 \leq i \leq n$ we will search for $2024 - a_i$
+        in the sorted list through binary search. \\
+        Runtime: $\Theta(n \log(n)) + \Theta(n) \cdot \Theta(\log(n)) = \Theta(n \log(n))$
+\end{itemize}
+% section Example 0 (end)
+
+\section{Course structure} % (fold)
+\label{sec:Course structure}
+\section{General thinking methods} % (fold)
+\label{sec:General thinking methods}
+\begin{itemize}
+    \item Greedy algorithms
+    \item Dynamic algorithms
+    \item Approximation algorithms
+    \item Probabilistic algorithms
+\end{itemize}
+% section General thinking methods (end)
+
+\section{Important examples} % (fold)
+\label{sec:Important examples}
+\begin{itemize}
+    \item Network flow
+    \item Fast Fourier transform (FFT)
+    \item Cryptography + algorithms on numbers
+\end{itemize}
+
+There will also be an exam in the middle, which will focus on the first half
+of the course (General thinking methods). Generally not too hard (hah!).
+% section Important examples (end)
+% section Course structure (end)
+
+
+\end{document}

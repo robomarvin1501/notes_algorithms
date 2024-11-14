@@ -1,0 +1,105 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+
+\title{Lecture 5}
+\author{Gidon Rosalki}
+\date{2024-11-13}
+
+
+\begin{document}
+\maketitle
+\section{Task assigning problem}\label{sec:Task assigning problem} % (fold)
+Input: $n$ numbers of tasks, and $n$ closed segments on the timeline given by
+a start time, and an end time $[s_1, f_1], \dots, [s_n, f_n]$. \\
+Output: Subset $S \subseteq [n]$ such that the segments with indices in $S$ are
+different from each other, and that $|S|$ is maximal with respect to this.
+
+\subsubsection{Greedy algorithm to solve the problem}\label{sec:Greedy algorithm to solve the problem} % (fold)
+\begin{enumerate}
+    \item Preprocessing: We will sort the segments based off their finish time, in ascending order.
+        We will assume from now that $f_1 \leq f_2 \leq \dots \leq f_n$
+    \item Initialisation: $G = \emptyset, A = [n]$ ($G$ is the variable that holds the
+        greedy solution, and $A$jis the set of segments from which we are yet to choose)
+    \item Iteration: At every step we will move from $A$ to $G$ the minimal index
+        in $A$, and we will delete from $A$ all the segments that clash with the segment
+        we just chose.
+    \item Ending: When $A = \emptyset$, we will stop and return $G$.
+\end{enumerate}
+Runtime:
+\begin{enumerate}
+    \item $\Theta(n\log(n))$
+    \item $\Theta(1)$
+    \item $O(n^2)$
+\end{enumerate}
+
+\begin{theorem}[Switching theorem]
+    Let there be $S = \left\{i_1, \dots, i_k\right\}$, a correct
+    solution to the problem $\left(i_1 < \dots < i_k\right)$, and let there be $0 \leq j \leq k -1$.
+    Let $t$ be the minimal index of a segment that does not cut the segments $(i_1, \dots, i_j)$.
+    Therefore the solution $S' = \left\{i_1, \dots, i_j, t, i_{j + 2}, \dots, i_k\right\}$
+    is also a correct solution.
+
+    \begin{proof}
+        We need to show that the segments in $S'$ are disjoint. The segments
+        $i_1, \dots, i_j, i_{j + 2}, i_k$ are elements of the correct
+        solution $S$, and therefore are disjoint. Additionally, the segment $t$,
+        is by definition disjoint with the segments $i_1, \dots, i_j$. It remains to check
+        if $t$ is disjoint with the segments $i_{j + 2}, \dots, i_k$.
+        Let there be $r \in \left\{i_{j + 2}, \dots, i_k\right\}$. we will show that the segment
+        $t$ is disjoint with the segment $r$. \\
+        \underline{Central diagnosis}: Let there be $[s, f], [s', f']$, 2
+        disjoint segments, such that $f' > f$. Therefore $s' > f$. We will
+        assume the contradiction that $s' \leq f$, and therefore $s' \leq f < f'$,
+        and therefore $f \in [s', f]$, in contradiction to the fact that these
+        are disjoint segments. \\
+        We will remember that $r \in \left\{i_{j + 2}, \dots, i_k\right\}$. Therefore
+        the segments $r$ and $i_{j  +1}$ are both elements of the same correct
+        solution $S$, which is to say that they are disjoint segments, and also
+        that $f_r > f_{i_{j +1 }}$. According to the central diagnosis, it is true that
+        $s_r > f_{i_{j + 1}}$. Additionally, the segment $i_{j + 1}$ is
+        disjoint with the segments $i_1, \dots, i_j$, therefore according to the definition
+        of $t$, it is true that $f_t \leq f_{i_{j + 1}}$. The conclusion is that
+        $f_t \leq f_{i_{j + 1}} < s_r$, and therefore $r$ and $t$ are disjoint segments.
+    \end{proof}
+
+\end{theorem}
+
+\begin{theorem}[]
+    The greedy algorithm returns a correct and optimal solution to the problem.
+
+    \begin{proof}[Proof: Correctness]
+        We will note that according to the method of the greedy algorithm, at the start
+        of every iteration of the algorithm, the set $A$ contains the segments that are
+        disjoint to all the segments in $G$. Therefore, this is correct at the end of every
+        iteration, and therefore at the end of running the algorithm the set $G$ contains all the disjoint
+        segments
+    \end{proof}
+    \begin{proof}[Proof: Optimality]
+        -
+    \end{proof}
+\end{theorem}
+% subsubsection Greedy algorithm to solve the problem (end)
+% section Task assigning problem (end)
+
+\end{document}

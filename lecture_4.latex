@@ -1,0 +1,155 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+
+\title{Lecture 4}
+\author{Gidon Rosalki}
+\date{2024-11-10}
+
+
+\begin{document}
+\maketitle
+\section{Continuing the knapsack problem}\label{sec:Continuing the knapsack problem} % (fold)
+Input: $W$ the total possible weight of the knapsack, $n$ pairs of numbers $\left(v_1, w_1\right), \dots, \left(v_n, w_n\right)$,
+where $v_i$ is the value of the $i$-th item, and $w_i$ is the weight of the $i$-th
+item. The items may be split up. \\
+Output: A list of numbers $0 \leq x_1, \dots, x_n$, where $x_i$ is the amount of
+the $i$-th item we are taking, such that $\displaystyle\sum_{i = 1}^{n}x_i w_i \leq W$,
+and such that $\displaystyle\sum_{i = 1}^{n}x_i v_i$ is maximal. \\
+Iterative solution to the problem:
+\begin{enumerate}
+    \item Process the initial data: Calculate the value $r_i = \displaystyle\frac{v_i}{w_i}$
+        and sort the items in descending order according to the values $r_1 \geq \dots \geq r_n$
+    \item Initialisation: We will initialise the knapsack as empty
+    \item Iteration: We will pass over the items in descending order, and at every step
+        we will insert \textbf{as much as possible} of the item into the knapsack
+    \item End: When the bag is full, or we are out of items, we stop.
+\end{enumerate}
+
+\begin{theorem}[Switching theorem]
+    Let there be $y = y_1, \dots, y_n$, a proper solution to the problem, and we will
+    assume that exists $1 \leq j \leq n$ such that $y_j < 1$, and that $\displaystyle\sum_{i = 1}^{j}y_iw_i < W$,
+    then there exists a solution $z = z_1, \dots, z_n$ such that $z_i = y_i$ for every $1 \leq i \leq j - 1$,
+    $z_j > y_j$ and such that $\displaystyle\sum_{i =1}^{n}z_iv_i > \displaystyle\sum_{i = 1}^{n}y_iv_i$
+
+    \begin{proof}[Proof ]
+        There are 2 situations: $\displaystyle\sum_{i = 1}^{n}y_iw_i < W$. Trivial, so
+        we won't deal with it. \\
+        $\displaystyle\sum_{i = 1}^{n}y_iw_i = W$. Since according to the assumption,
+        $\displaystyle\sum_{i = 1}^{j}y_iw_i < W$, exists $j < k \leq n$ such that
+        $y_k > 0$. We will write $d_j = (1 - y_j)w_j$, $d_k = y_kw_k$. We will write
+        $0 < d = \min \left\{d_j, d_k\right\}$. We will define the $z$ solution
+        as follows: $z_i = y_i$ for every $i \ne j, k$, $z_j = y_j + \displaystyle\frac{d}{w_j}$, $z_k = y_k - \displaystyle\frac{d}{w_k}$.
+        We will check that $z$ is a legitimate solution. For all $i \ne j, k$, it
+        is true that $0 \leq z_i = y_i \leq 1$. For $j$: $0 \leq y_j \leq z_j = y_j + \displaystyle\frac{d}{w_j} \leq y_j + \displaystyle\frac{d_j}{w_j} = y_j + \displaystyle\frac{(1 - y_j)w_j}{w_j} = 1$
+        For $z_j$, see the previous proof. We will now calculate the difference: $\displaystyle\sum_{i =1 }^{n}y_iw_i - \displaystyle\sum_{i = 1}^{n}z_iw_i =
+        \displaystyle\sum_{i=1}^{n}(y_i - z_i)w_i = (y_j - z_j)w_j + (y_k - z_k)w_k =
+        -\displaystyle\frac{d}{w_j}w_j + \displaystyle\frac{d}{w_k}w_k = -d + d = 0$.
+        $\displaystyle\sum_{i = 1}^{n}z_iw_i = \displaystyle\sum_{i = 1}^{n}y_iw_i = W$.
+        In order to check that the total according to the $z$ solution is larger
+        than the total value accoring to the $y$ solution, we will calculate the
+        difference $\displaystyle\sum_{i = 1}^{n}z_iv_i - \displaystyle\sum_{i = 1}^{n}y_iv_i$
+        and we will see that this value is positive. \\
+        It is true that $\displaystyle\sum_{i = 1}^{n}z_i v_i 0 \displaystyle\sum_{i = 1}^{n}y_iv_i
+        = \displaystyle\sum_{i = 1}^{n}(z_i - y_i)v_i = (z_j - y_j)v_j + (z_k + y_k)v_k
+        = \displaystyle\frac{d}{w_j}v_j - \displaystyle\frac{d}{w_k}v_k = \displaystyle\frac{d}{w_j}w_jr_j - \displaystyle\frac{d}{w_k}w_kr_k
+        = d \cdot r_j - d \cdot r_k = d(r_j - r_k) > 0$, and it is easy to
+        show that the lemma's other requirements, $z_i = y_i$ for every $1 \leq i \leq j - 1$,
+        and also $z_j > y_j$.
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[The greedy algorithm returns an optimal solution]
+    \begin{proof}[Proof ]
+        We will show that every legal solution $y$, which is not the greedy
+        solution, is \textbf{not} the optimal solution. Since the problem has an
+        optimal solution, we will find that the greedy solution is the optimal solution.
+        Let us write with $x$ the greedy solution. Let there be $y \ne x$. Let there
+        be $1 \leq j \leq n$, the first index, such that $y_j \ne x_j$, such that
+        by this solution, the greedy algorithm defines $x_j$ as the maximal section of the
+        $j$-th item that we may insert at the $j$-th step, and such $y_j < x_j$,
+        and therefore it holds $y_j < x_j \leq 1$, and also $\displaystyle\sum_{i = 1}^{j}y_iw_i < \displaystyle\sum_{i = 1}^{j}x_iw_i \leq W$.
+        Therefore, $y$ enables the requirements of the switching theorem, and is
+        therefore not optimal.
+    \end{proof}
+\end{theorem}
+% section Continuing the knapsack problem (end)
+
+\section{Task assigning problem}\label{sec:Task assigning problem} % (fold)
+Story: Given $n$ tasks, that we may not execute in parallel, we want to choose the most tasks that we may achieve. \\
+Input: $n$ numbers of tasks, and $n$ closed segments on the timeline given by
+a start time, and an end time $[s_1, f_1], \dots, [s_n, f_n]$. \\
+Output: Subset $S \subseteq [n]$ such that the segments with indices in $S$ are
+different from each other, and that $|S|$ is maximal with respect to this.
+
+Example: $n = 5$, $[0.5, 4], [0, 1], [0.8, 2], [2, 3], [3, 4]$. So $S_1 = {2, 4, 5} \land S_2 = {3, 4, 5}$.
+To write the possible solutions: $S = \left\{S \subseteq [n] \text{such that the segments with indices in $S$ are disjointed}\right\}$.
+The value function $q: S \to \R^+$ is $q(S) = |S|$. The naive solution - to pass over all the
+sets of indices, check if the set is a legitimate solution, and update the value of the maximum if we need
+so to do. Runtime: $\Omega(2^n)$. \\
+Greedy solution: We will want to suggest an iterative greedy algorithm, that at every stepp
+adds a segment according to the final greedy rule. \\
+\subsubsection{Possible greedy rules for solving the problem}\label{sec:Possible greedy rules for solving the problem} % (fold)
+\begin{enumerate}
+    \item At every step add the shortest segment (That does not clash with the
+        segments that are already chosen)
+    \item The segment that finishes the earliest
+    \item The segment that clashes with the fewest segments that are yet to be chosen
+    \item The segment that starts the earliest
+\end{enumerate}
+The correct option is 2. \\
+Counter examples:
+\begin{enumerate}
+    \item $n = 3$, $[0, 1], [1, 2], [0.8, 1.2]$. $G = \left\{3\right\}$ but $S = \left\{1, 2\right\}$
+    \item Optimal
+    \item % TODO picture
+    \item $n = 3$, $[0, 4], [1, 2], [2, 3]$, $G = \left\{1\right\} \land S = {2, 3}$
+\end{enumerate}
+% subsubsection Possible greedy rules for solving the problem (end)
+
+\subsubsection{Greedy algorithm to solve the problem}\label{sec:Greedy algorithm to solve the problem} % (fold)
+\begin{enumerate}
+    \item Preprocessing: We will sort the segments based off their finish time, in ascending order.
+        We will assume from now that $f_1 \leq f_2 \leq \dots \leq f_n$
+    \item Initialisation: $G = \emptyset, A = [n]$ ($G$ is the variable that holds the
+        greedy solution, and $A$jis the set of segments from which we are yet to choose)
+    \item Iteration: At every step we will move from $A$ to $G$ the minimal index
+        in $A$, and we will delete from $A$ all the segments that clash with the segment
+        we just chose.
+    \item Ending: When $A = \emptyset$, we will stop and return $G$.
+\end{enumerate}
+Runtime:
+\begin{enumerate}
+    \item $\Theta(n\log(n))$
+    \item $\Theta(1)$
+    \item $O(n^2)$
+\end{enumerate}
+
+Switching theorem: Let there be $S = \left\{i_1, \dots, i_k\right\}$, a correct
+solution to the problem $\left(i_1 < \dots < i_k\right)$, and let there be $0 \leq j \leq k -1$.
+Let $t$ be the minimal index of a segment that does not cut the segments $(i_1, \dots, i_j)$.
+Therefore the solution $S' = \left\{i_1, \dots, i_j, t, i_{j + 2}, \dots, i_k\right\}$
+is also a correct solution.
+% subsubsection Greedy algorithm to solve the problem (end)
+% section Task assigning problem (end)
+\end{document}
