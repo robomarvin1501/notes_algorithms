@@ -1,0 +1,213 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+
+\title{Lecture 5}
+\author{Gidon Rosalki}
+\date{2024-11-17}
+
+
+\begin{document}
+\maketitle
+\section{Task assigning problem}\label{sec:Task assigning problem} % (fold)
+Input: $n$ numbers of tasks, and $n$ closed segments on the timeline given by
+a start time, and an end time $[s_1, f_1], \dots, [s_n, f_n]$. \\
+Output: Subset $S \subseteq [n]$ such that the segments with indices in $S$ are
+different from each other, and that $|S|$ is maximal with respect to this.
+
+\subsubsection{Greedy algorithm to solve the problem}\label{sec:Greedy algorithm to solve the problem} % (fold)
+\begin{enumerate}
+    \item Preprocessing: We will sort the segments based off their finish time, in ascending order.
+        We will assume from now that $f_1 \leq f_2 \leq \dots \leq f_n$
+    \item Initialisation: $G = \emptyset, A = [n]$ ($G$ is the variable that holds the
+        greedy solution, and $A$jis the set of segments from which we are yet to choose)
+    \item Iteration: At every step we will move from $A$ to $G$ the minimal index
+        in $A$, and we will delete from $A$ all the segments that clash with the segment
+        we just chose.
+    \item Ending: When $A = \emptyset$, we will stop and return $G$.
+\end{enumerate}
+
+\begin{theorem}[Switching theorem]
+    Let there be $S = \left\{i_1, \dots, i_k\right\}$, a correct
+    solution to the problem $\left(i_1 < \dots < i_k\right)$, and let there be $0 \leq j \leq k -1$.
+    Let $t$ be the minimal index of a segment that does not cut the segments $(i_1, \dots, i_j)$.
+    Therefore the solution $S' = \left\{i_1, \dots, i_j, t, i_{j + 2}, \dots, i_k\right\}$
+    is also a correct solution.
+
+    \begin{proof}
+        Proven last lecture
+    \end{proof}
+
+\end{theorem}
+
+\begin{theorem}[]
+    The greedy algorithm returns a correct and optimal solution to the problem.
+
+    \begin{proof}[Proof: Correctness]
+        We will note that according to the method of the greedy algorithm, at the start
+        of every iteration of the algorithm, the set $A$ contains the segments that are
+        disjoint to all the segments in $G$. Therefore, this is correct at the end of every
+        iteration, and therefore at the end of running the algorithm the set $G$ contains all the disjoint
+        segments
+    \end{proof}
+    \begin{proof}[Proof: Optimality]
+        We will continue through two steps. In the first step we will prove that
+        there exists an optimal solution, $O^*$ that contains all the segments of
+        the greedy solution. In the second step we will prove that $O^* = G$,
+        and therefore $G = \left\{g_1, \dots, g_r\right\}$ is the optimal solution. \\
+        \textbf{First step}: We will show through induction on $1 \leq l \leq r$
+        that there exists an optimal solution $S_l^*$, that begins
+        with the first $l$ segments of the greedy algorithm. \\
+        Basis: $l = 1$. Let there be $S^* = \left\{S_1, \dots, S_k\right\}$, an optimal solution to the problem.
+        We will use the switching lemma for $S^*$, and for $j = 0$. According to
+        the method that the greedy algorithm uses, $t = g_1$, and therefore according
+        to the lemma, we have got a new, correct solution $S_1^*$. $S_1^* = \left\{g_1, S_2 \dots, S_k\right\}$.
+        We will note that $S_1^*$ is also optimal, since $|S_1^*| = |S^*| = k$. $S_1^*$ begins
+        at $g_1$, and therefore we have proven the basis of the induction. \\
+        Inductive step: We will assume the inductive hypothesis to be true for
+        $l < r$, and we will prove it for $l + 1$. Let there be
+        $S_l^*$, an optimal solution that begins with the $l$ first segments of $G$,
+        which is to say $S_l^* = \left\{g_1, \dots, g_l, S_{l + 1}, \dots, S_k\right\}$.
+        We will use the switching lemma for $S_l^*$ and for $j = l$, according to the
+        greedy algorithm, $t = g_{l + 1}$, and we have received the correct,
+        optimal solution $S_{l + 1}^* = \left\{g_1, \dots, g_{l + 1}, S_{l + 2}, \dots, S_k\right\}$,
+        and thus we have proven for the inductive step. If we chose $l = r$, then we get that
+        there exists an optimal solution that begins with all the segments of the greedy solution,
+        which is to say contains all of the greedy solution. We will write it as
+        $O^*$. \\
+        \textbf{Second step}: We will show that $G = O^*$. We know that $G \subseteq O^*$.
+        Let us assume that there exists an index $s \in O^* \setminus G$. We will
+        note that according to the greedy algorithm, the index $s$ is an element of
+        the set $A$ in the starting stage, and does not leave $A$ at any iteration
+        of the algorithm. Since $O^*$ is  a correct solution, therefore $s$ is disjoint
+        to every segment in $G$, therefore the greedy algorithm stops, and returns $G$ when
+        $A \ne \emptyset$ (since $s \in A$), and this is a contradiction to the
+        greedy algorithm method.
+    \end{proof}
+\end{theorem}
+% subsubsection Greedy algorithm to solve the problem (end)
+% section Task assigning problem (end)
+
+\section{The problem of non linearly dependent vectors of maximal weight}\label{sec:The problem of non linearly dependent vectors of maximal weight} % (fold)
+Input: A set $X = \left\{v_1, \dots, v_n\right\}$ of $n$ vectors in the vector field $V$, and a weight function $\mu: X \to \R^+$
+Output: Subset $S \subseteq [n]$ such that the vectors with indices in $S$ are
+non linearly dependent, and such that $\mu(S)$ is maximal, where $\mu(S) = \displaystyle\sum_{i \in S}^{}\mu(v_i)$
+
+\subsubsection{Example}\label{sec:Example} % (fold)
+If we take $V = \R^4 \land n = 5$. We shall define $X = \left\{ \begin{bmatrix}
+    1 \\
+    2 \\
+    3 \\
+    4 \\
+\end{bmatrix}, \begin{bmatrix}
+    1 \\
+    0 \\
+    1 \\
+    0
+\end{bmatrix}, \begin{bmatrix}
+    \pi \\
+    e \\
+    \sqrt{2} \\
+    1
+\end{bmatrix}, \begin{bmatrix}
+    1 \\
+    2 \\
+    4 \\
+    8
+\end{bmatrix}, \begin{bmatrix}
+    1 - 2 \pi \\
+    -2e \\
+    1 - 2 \sqrt{2} \\
+    -2
+\end{bmatrix} \right\}$ with respective weights $\left\{7, 6, 4, 3, 5\right\}$.
+So $S^* = \left\{1, 2, 5, 4\right\}$
+% subsubsection Example (end)
+
+\subsubsection{Greedy algorithm concept}\label{sec:Greedy algorithm concept} % (fold)
+For every step we will add the vector with the maximal weight that is not linearly
+dependent on the vectors that we have chosen until now.
+% subsubsection Greedy algorithm concept (end)
+
+\subsubsection{Iterative greedy algorithm}\label{sec:Iterative greedy algorithm} % (fold)
+\begin{enumerate}
+    \item Preprocessing: We will sort the vectors according to their weight in descending
+        order: $\mu(v_1) \geq \dots \geq \mu(v_n) > 0$
+    \item Initialisation: $G = \emptyset \land A = [n]$
+    \item Iteration: Every step we will move from $A$ to $G$ the minimal index in $A$,
+        and we will remove from $A$ all the vectors that are linearly dependent with
+        the vectors in $G$.
+    \item End: When $A = \emptyset$, we will stop and return $G$.
+\end{enumerate}
+Runtime:
+\begin{enumerate}
+    \item Preprocessing: $O(n\log(n))$
+    \item Initialisation: $O(n)$
+    \item Iteration: $O(n^4)$
+    \item End: $O(n)$
+\end{enumerate}
+
+\begin{theorem}[Metroidal switching theorem]
+    Let $X, Y$ both be finite sets of non linearly dependent vectors in the
+    vector space $V$, and we shall assume that $|Y| > |X|$. Then there exists a vector
+    $y \in Y \setminus X$ such that $X \cup \left\{y\right\}$ is not linearly dependent.
+
+    \begin{proof}[Proof ]
+        We will write $U \leq V$ to be the linear subspace of $V$, which is spread
+        by the vectors in $X$. Since $X$ is a non linear dependent set, $X$ is a basis
+        of $U$, and additionally $dim(U) = |X|$. Since $|Y| > |X|$, and $Y$ is
+        non linearly dependent, there exists $y \in Y$ such that $y \notin U$. Therefore
+        $y$ is not a linear sum of vectors in $X$, and therefore $y \notin X$, and
+        also $x \cup \left\{y\right\}$ is not linearly dependent.
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[]
+    The greedy algorithm returns a correct and optimal solution to the problem:
+
+    \begin{proof}[Proof Correctness]
+        According to the greedy algorithm, the set $G$ is non linearly dependent at
+        the initialisation step, and remains so for all the iterations.
+    \end{proof}
+
+    \begin{proof}[Proof Optimality]
+        Let there be $G$, the greedy solution, $S^*$ an optimal solution. We will
+        continue with 2 steps. In the first we will show that $|S^*| = |G|$, and
+        in the second step we will use this to prove that $\mu(G) = \mu(S^*)$, and
+        therefore $G$ is also optimal. \\
+        \textbf{First step: } Let us assume that $|G| > |S^*|$. Then since $S^*$
+        and $G$ are both solutions, and therefore are non linearly dependent sets of
+        vectors, then there must exist $g \in G \setminus S^*$ such that $S_1 = S^* \cup \left\{g\right\}$,
+        which is a solution and $\mu(S_1) = \mu(S^*) + \mu(g) > \mu(S^*)$, and this is
+        a contradiction to the optimality of $S^*$. \\
+        Let us now assume that $|S^*| > |G|$. According to the switching lemma, there
+        exists $s \in S^* \setminus G$ such that $G \cup \left\{s\right\}$ is a non linear dependent set.
+        Therefore $s$ is not linearly dependent on the vectors in $G$. According to the greedy algorithm,
+        $s \in A$ at initialisation, and does not leave the set $A$ for the length
+        of all the iterations of the algorithm. Therefore the set $A$ is not empty when the greedy algorithm
+        finishes and returns $G$, which is a contradiction to the algorithm.
+    \end{proof}
+\end{theorem}
+% subsubsection Iterative greedy algorithm (end)
+% section The problem of non linearly dependent vectors of maximal weight (end)
+\end{document}

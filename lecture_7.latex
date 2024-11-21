@@ -1,0 +1,153 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+
+\title{Lecture 7}
+\author{Gidon Rosalki}
+\date{2024-11-20}
+
+
+\begin{document}
+\maketitle
+\section{The problem of non linearly dependent vectors of maximal weight}\label{sec:The problem of non linearly dependent vectors of maximal weight} % (fold)
+Input: A set $X = \left\{v_1, \dots, v_n\right\}$ of $n$ vectors in the vector field $V$, and a weight function $\mu: X \to \R^+$
+Output: Subset $S \subseteq [n]$ such that the vectors with indices in $S$ are
+non linearly dependent, and such that $\mu(S)$ is maximal, where $\mu(S) = \displaystyle\sum_{i \in S}^{}\mu(v_i)$
+
+\subsubsection{Iterative greedy algorithm}\label{sec:Iterative greedy algorithm} % (fold)
+\begin{enumerate}
+    \item Preprocessing: We will sort the vectors according to their weight in descending
+        order: $\mu(v_1) \geq \dots \geq \mu(v_n) > 0$
+    \item Initialisation: $G = \emptyset \land A = [n]$
+    \item Iteration: Every step we will move from $A$ to $G$ the minimal index in $A$,
+        and we will remove from $A$ all the vectors that are linearly dependent with
+        the vectors in $G$.
+    \item End: When $A = \emptyset$, we will stop and return $G$.
+\end{enumerate}
+
+\begin{theorem}[Metroidal switching theorem]
+    Let $X, Y$ both be finite sets of non linearly dependent vectors in the
+    vector space $V$, and we shall assume that $|Y| > |X|$. Then there exists a vector
+    $y \in Y \setminus X$ such that $X \cup \left\{y\right\}$ is not linearly dependent.
+\end{theorem}
+
+\begin{theorem}[]
+    The greedy algorithm returns a correct and optimal solution to the problem:
+
+    \begin{proof}[Proof Correctness]
+        According to the greedy algorithm, the set $G$ is non linearly dependent at
+        the initialisation step, and remains so for all the iterations.
+    \end{proof}
+
+    \begin{proof}[Proof Optimality]
+        Let there be $G$, the greedy solution, $S^*$ an optimal solution. We will
+        continue with 2 steps. In the first we will show that $|S^*| = |G|$, and
+        in the second step we will use this to prove that $\mu(G) = \mu(S^*)$, and
+        therefore $G$ is also optimal. \\
+        \textbf{First step: } Let us assume that $|G| > |S^*|$. Then since $S^*$
+        and $G$ are both solutions, and therefore are non linearly dependent sets of
+        vectors, then there must exist $g \in G \setminus S^*$ such that $S_1 = S^* \cup \left\{g\right\}$,
+        which is a solution and $\mu(S_1) = \mu(S^*) + \mu(g) > \mu(S^*)$, and this is
+        a contradiction to the optimality of $S^*$. \\
+        Let us now assume that $|S^*| > |G|$. According to the switching lemma, there
+        exists $s \in S^* \setminus G$ such that $G \cup \left\{s\right\}$ is a non linear dependent set.
+        Therefore $s$ is not linearly dependent on the vectors in $G$. According to the greedy algorithm,
+        $s \in A$ at initialisation, and does not leave the set $A$ for the length
+        of all the iterations of the algorithm. Therefore the set $A$ is not empty when the greedy algorithm
+        finishes and returns $G$, which is a contradiction to the algorithm. \\
+        \textbf{Second step: } We will show that $\mu(G) = \mu(S^*)$. We will assume
+        that $\mu \left(G\right) < \mu \left(S^*\right)$ and the vectors in the two sets
+        are written in an order of increasing index, which is to say in order of
+        decreasing weights. According to the assumption,
+        $\displaystyle\sum_{j = 1}^{k} \mu \left(s_j\right) = \mu \left(S^*\right) > \mu \left(G\right) = \displaystyle\sum_{j = 1}^{k} \mu \left(g_j\right)$,
+        and therefore there exists an index $1 \leq j \leq k$ such that $\mu \left(s_j\right) > \mu \left(g_j\right)$.
+        We will define $X = \left\{g_1, \dots, g_{j - 1}\right\} \land Y = \left\{s_1, \dots, s_j\right\}$.
+        These are 2 sets, linearly independent since $X \subseteq G \land Y \subseteq S^*$ and
+        $G, S^*$ are correct solutions. Additionally $|Y| > |X|$, therefore
+        we can use the switching theorem, and conclude that $1 \leq i \leq j$ such
+        that $X \cup \left\{s_i\right\}$ is non linearly dependent. From here the vector
+        $s_i$ is given by the using of the greedy algorithm at the $j$-th iteration,
+        which chose $g_j$,
+        but it is also true that $\mu \left(s_i\right) \geq \mu \left(s_j\right) > \mu br g_j$,
+        and therefore the greedy algorithm was meant to prefer $s_i$ over $g_j$
+        and therefore we have achieved a contradiction with the algorithm's method.
+    \end{proof}
+\end{theorem}
+% subsubsection Iterative greedy algorithm (end)
+% section The problem of non linearly dependent vectors of maximal weight (end)
+
+\section{Matroids}\label{sec:Matroids} % (fold)
+We will consider a generic algorithmic problem. \\
+\textbf{Input: } A finite set $X = \left\{x_1, \dots, x_n\right\}$, a weight function $\mu: X \to \R$, and
+a family $I$ of subsets of $X$, which is the collection of correct solutions to
+the problem. \\
+\textbf{Output: } A subset $S \subseteq X | S \in I$, such that $\mu(S)$ is maximal,
+where $\mu(S) = \displaystyle\sum_{x_i \in S}^{\mu(x_i)}$
+
+\subsubsection{We will show 3 examples}\label{sec:We will show 3 examples} % (fold)
+\begin{example}
+    The knapsack problem $X = \left\{x_1, \dots, x_n\right\}$ is a set of items,
+    where for every item $x_i$ we are given a value $v_i$, and a weight
+    $w_i$ of the item. Additionally, we are given a maximum weight $W$ of
+    the knapsack. \\
+
+    \begin{proof}[Solution]
+        $\mu \left(x_i\right) = v_i \land I = \left\{S \subseteq \left\{x_1, \dots, x_n\right\},\ \displaystyle\sum_{x_i \in S}^{}w_i \leq W\right\}$
+    \end{proof}
+\end{example}
+
+\begin{example}
+    Task assignment: $X = \left\{x_1, \dots, x_n\right\}$ is the collection of segments,
+    where $x_i = [s_i, f_i]$. $I = \left\{S \subseteq x_i\right\}$, where the segments
+    in $S$ are disjoint, and $\mu \left(x_i\right) = 1$. \\
+    \begin{proof}[Solution]
+        The greedy algorithm cannot solve this, but if we use a different weight
+        function $\mu \left(x_i\right) = f_i - s_i$, then we have a solution
+    \end{proof}
+\end{example}
+
+\begin{example}
+    $X = \left\{x_1, \dots, x_n\right\}$ is a set of $n$ vectors in a vector space,
+    $\mu: X \to \R$ is some weight function, and $I = \left\{S \subseteq x_i : S - \text{Not linearly dependent}\right\}$
+\end{example}
+% subsubsection We will show 3 examples (end)
+
+We are looking for a generic greedy algorithm which can solve this problem,
+and can then be applied to all problems under this umbrella.
+\subsubsection{Greedy algorithm to solve this generic problem}\label{sec:Greedy algorithm to solve this generic problem} % (fold)
+\begin{enumerate}
+    \item Preprocessing: We will sort all the items in order of reducing weight:
+        $\mu \left(x_1\right) \geq \dots \geq \mu \left(x_n\right) > 0$.
+    \item Initialisation: $G = \emptyset,\ \land A = [n]$
+    \item Iteration: At every iteration we will move from $A$ to $G$ the minimum index
+        in $A$, and then delete from $A$ all the items $i$ such that $G \cup \left\{i\right\} \notin I$
+    \item End: When $A = \emptyset$, we will stop and return $G$
+\end{enumerate}
+% subsubsection Greedy algorithm to solve this generic problem (end)
+
+% section Matroids (end)
+
+\end{document}

@@ -1,0 +1,138 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+
+\title{Tutorial 3}
+\author{Gidon Rosalki}
+\date{2024-11-21}
+
+
+\begin{document}
+\maketitle
+\section{Matroids}\label{sec:Matroids} % (fold)
+\begin{definition}[Matroid]
+    A \textbf{matroid} is a pair $M = \left(S, I\right)$ where $S$ is a finite
+    set, and $I \subseteq 2^S$ is the collection of subsets from $S$ such that:
+    \begin{enumerate}
+        \item $I \ne \emptyset$
+        \item Hereditary $A \in I \land B \subseteq A \implies B \in I$
+        \item Switching: $A, B \in I \land |A| > |B| \implies \exists a \in A \setminus B : B \cup \left\{a\right\} \in I$
+    \end{enumerate}
+\end{definition}
+
+\subsubsection{Examples}\label{sec:Examples} % (fold)
+\begin{example}
+    $M_1 = \left(S_1, I_1\right)$. \\
+    $S_1 = \left\{1, 2\right\},\ I_1 = \left\{\left\{1\right\}, \left\{2\right\}, \left\{1, 2\right\}\right\}$. \\
+    This is not a matroid, since the empty set is not in $I_1$, and therefore
+    the second attribute is not met.
+\end{example}
+
+\begin{example}
+    $M_2 = \left(S_2, I_2\right)$. \\
+    $S_2 = \left\{1, 2, 3, 4\right\},\ I_2 = \left\{\emptyset, \left\{1\right\}, \left\{2\right\}, \left\{3\right\}, \left\{4\right\}, \left\{1, 2\right\}, \left\{3, 4\right\}\right\}$. \\
+    This is also not a matroid, since the third attribute is not met.
+\end{example}
+
+\begin{example}[The vector matroid]
+    Let there be the VF $U$, and $M_U = \left(S_U, I_U\right)$, where $S_U$ is the set
+    of vectors from $U$, and $I_U$ is all the subsets of $S$ which are non linearly
+    dependent. \\
+    This is shown in lecture 7
+\end{example}
+% subsubsection Examples (end)
+
+\subsubsection{The matroidal greedy algorithm}\label{sec:The matroidal greedy algorithm} % (fold)
+Input: Matroid $M = \left(S, I\right)$, and a weight function $w: S \to \R^+$ \\
+Output: $A \in I$, the maximal weight, where $w(A) = \displaystyle\sum_{x \in A}^{}w(x)$ \\
+
+\textbf{Generic algorithm:} \\
+\begin{enumerate}
+    \item Preprocessing: We will sort $S$ in descending order by weight
+    \item Initialisation: $A = \emptyset$
+    \item Iteration: We will run over the values in $S$, for all $i$: If $A \cup \left\{S_i\right\} \in I$
+        then $A = A \cup \left\{S_i\right\}$
+    \item End: Return $A$
+\end{enumerate}
+
+Runtime: $|S| = n$
+\begin{enumerate}
+    \item $O(n \log(n))$
+    \item $O(1)$
+    \item $O(n \cdot f(n))$ where $f$ is the check if $A \cup \left\{S_i\right\} \in I$
+    \item $O(1)$
+\end{enumerate}
+Total: $O(n \log(n) + n \cdot f(n))$
+% subsubsection The matroidal greedy algorithm (end)
+
+\subsubsection{Kruskal}\label{sec:Kruskal} % (fold)
+Minimum (optimal) spanning tree (correctness)
+
+\textbf{Generic metroid:} \\
+$G = \left(V, E\right)$, we will write $M_G = \left(S_G, I_G\right)$ where
+$S_G = E,\ I_G = \left\{A \subseteq E : \left(V, A\right) \text{is a forest} \right\}$.
+We will prove that $M_G$ is a matroid.
+\begin{enumerate}
+    \item $G_\emptyset = \left(V, \emptyset\right)$, and therefore $I \ne \emptyset$
+    \item Hereditary: Let there be $A \in I$, and $B \subseteq A$. $A$ is a forest, and we
+        have only removed edges, so therefore $B$ is also a forest.
+    \item Switching: (For all $E_A, E_B \in I : |E_A| > |E_B|\ \exists e \in E_A \setminus E_B : E_B \cup \left\{e\right\} \in I$.) \\
+        % TODO go over the proof in the provided notes. Insufficient time to do this properly
+\end{enumerate}
+
+% subsubsection Kruskal (end)
+
+\subsubsection{The matchmaking matroid}\label{sec:The matchmaking matroid} % (fold)
+\textbf{Double sided graph: } $G = \left(L, R, E\right)$ is the graph defined by two sets of
+disjoint nodes, and a set of edges, such that there are only edges between
+the disjoint sets, and not within a set (which is to say, there only exist edges
+between $L$ and $R$). \\
+\textbf{Pairing: } (in a double sided graph) is the subset of $E$, where there are no 2 edges that affect the
+same node. \\
+
+Let there be $G = \left(L, R, E\right)$ a double sided graph. We shall define $S = L$
+and \\
+$I = \left\{L' \subseteq L : \exists R' \subseteq R,\ \exists \Pi : L' \to R',\ s,t,\Pi \text{ is a perfect matching} \right\}$
+
+\begin{theorem}[]
+    $M$ is a matroid.
+
+    \begin{proof}
+        \begin{enumerate}
+            \item $I \ne \emptyset$: $L' = \emptyset,\ R' = \emptyset,\ E = \emptyset$
+            \item Hereditary: % TODO get from the provided notes
+            \item Switching: ($\forall A, B \in I : |A| > |B|\ \exists a \in A \setminus B : B \cup \left\{a\right\} \in I$) \\
+                $\forall L_1, L_2 \in I : |L_1| > |L_2|\ \exists v \in L_1 \setminus L_2 : L_2 \cup \left\{v\right\} \in I$
+                % TODO you know what? Also here.
+        \end{enumerate}
+    \end{proof}
+
+\end{theorem}
+% subsubsection The matchmaking matroid (end)
+
+% section Matroids (end)
+
+\end{document}
