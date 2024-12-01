@@ -1,0 +1,147 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\s}{\ensuremath{\mathcal{S}}}
+
+\title{Lecture 8}
+\author{Gidon Rosalki}
+\date{2024-11-24}
+
+
+\begin{document}
+\maketitle
+\subsubsection{The matroidal greedy algorithm}\label{sec:The matroidal greedy algorithm} % (fold)
+Input: A finite set $X = \left\{x_1, \dots, x_n\right\}$, the set $I$, a family of subsets of $X$, and a weight function $w: S \to \R^+$ \\
+Output: $A \in I$, the maximal weight, where $w(A) = \displaystyle\sum_{x \in A}^{}w(x)$ \\
+
+\textbf{Generic algorithm:} \\
+\begin{enumerate}
+    \item Preprocessing: We will sort $S$ in descending order by weight, $\mu \left(x_1\right) \geq \dots \geq \mu \left(x_n\right) > 0$
+    \item Initialisation: $A = [n],\ G = \emptyset$
+    \item Iteration: We will move from $A$ to $G$ the minimal index in $A$, and will delete from
+        $A$ all the indices $i \in [n]$ such that $G \cup \left\{i\right\} \notin I$
+    \item End: When $A = \emptyset$, we will stop and return $G$
+\end{enumerate}
+Runtime:
+\begin{enumerate}
+    \item $O(n \cdot T)$ where $T$ is the runtime of the algorithm that checks if a given
+        set $B \subseteq [n]$ is part of $I$
+\end{enumerate}
+
+\begin{definition}[Matroid]
+    The pair $\left(X, I\right)$ where $X$ is a finite non empty set, and $I$ is a family of
+    subsets of $X$ will be called a \textbf{Matroid} if the following two features
+    are true:
+    \begin{enumerate}
+        \item The family $I$ is hereditary ($B \in I \land A \subseteq B \implies A \in I$)
+        \item Switching theorem: Let there be $A, B \in I \land |B| > |A| \implies \exists b \in B \setminus A : A \cup \{b\} \in I$
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[]
+    \begin{enumerate}
+        \item If in the generic algorithm the pair $\left(X, I\right)$ is a matroid,
+            then the greedy solution will return a correct an optimal solution.
+        \item If the pair $\left(X, I\right)$ is not a matroid, which is to say that
+            the hereditary family $I$ is not empty, but does not enable the
+            switching theorem, then there exists a weight function $\mu$ such that
+            the algorithm does not return the optimal solution.
+    \end{enumerate}
+
+    \begin{proof}[Proof ]
+        \begin{enumerate}
+            \item Exactly like the proof for sets of not linearly dependent
+                vectors, with a maximal weight (exercise)
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+
+For an example of a place where the generic greedy algorithm doesn't work, let us
+consider the knapsack problem where $W=50,\ x_1 = \left(49, 49\right),\ x_2 = \left(25, 25\right),\ x_3 = \left(25, 25\right),\
+S_1 = \left\{2, 3\right\} \land S_2 = \left\{1\right\}$
+% subsubsection The matroidal greedy algorithm (end)
+
+\section{Dynamic algorithms}\label{sec:Dynamic algorithms} % (fold)
+A method to find solutions through "divide and conquer", where we split a given
+problem into smaller problems, solve all these sub-problems, and
+use their solution to solve the bigger problem.
+
+\begin{example}
+    Given a matrix $M \in M_{2025 \times 2025} \left(\R\right)$, how many paths
+    of minimal length are there from the bottom left corner, to the top right,
+    where we only move horizontally or vertically.
+
+    \begin{proof}[Solution]
+        We will write $T(a, b)$ to be the number of shortest paths in a rectangle
+        $a \times b$, so \[
+            T(a, b) = \begin{cases}
+                1, &\text{ if } a = 1 \lor b = 1 \\
+                T(a - 1, b) + t(a, b - 1) &\text{ if } a,b > 1 \\
+            \end{cases}
+        \]
+        So $T(a, b)$ where $0 \leq a, b \leq 2025 = (2026)^2 < 2^{22}$ \\
+        We will sort the information for a solution to sub problems through a
+        program (table). Consider a table, where the bottom row, and the leftmost
+        column are both filled with 1s. Each square is the sum of the square to
+        its left, and the square underneath it. This comes out like pascals triangle
+        (draw and see for yourself), and as a result we know that $T(a, b) = \binom{a + b}{a}$. \\
+
+        Runtime: We have $O(n^2)$ cells, and finding the number of paths to a
+        given cell is $O(1)$, so we have a runtime of $O(n^2)$ (instead of exponential)
+    \end{proof}
+\end{example}
+
+\begin{example}
+    Something is being produced in a factory. There are 2 equivalent production
+    lines, where for both of them there are $n$ work stations. The item can be
+    on one of the lines at once. For every movement between work stations, there is a price.
+    We are looking for the production process of minimal price. (So the input is a
+    directed, weighted graph, with two main lines from a start node $S$, to an end
+    node $F$, with lines between the nodes between the lines as well)
+
+    Input: A directed weighted graph with $2n + 2$ nodes, and $4n$ edges. (where there
+    are 2 main paths $u$, and $d$ from $S$ to $F$, made of nodes $u_1, \dots, u_n$ and
+    $d_1, \dots, d_n$ respectively, and for every $i = j - 1$ there is also a link
+    between $u_i$ to $d_j$, and $d_i$ to $u_j$). Also a collection of weights of
+    the edges, where $x_1, \dots, x_{n + 1}$ which is the upper line, $y_1, \dots, y_n$
+    the lower line, $a_2, \dots, a_n$ from the upper line to the lower line, and
+    $b_2, \dots, b_n$ from the lower line to the upper. \\
+    Output: The path with the lowest price in the graph from $S$ to $F$, where the
+    price of the path is the sum of the prices of the edges.
+
+    \begin{proof}[Solution]
+        The collection of correct solutions $\s = \left\{\text{All the paths between $S$ and $F$ in the graph}\right\}$,
+        and the price function $q(\text{path}) = $ the total price of the path, which is the sum of the edges weights within. \\
+        Central conclusion: Every sub path of optimal paths is in and of itself an
+        optimal path (between the two edges of the path). More general: Every
+        partial solution of an optimal solution is itself optimal for the sub problem (Bellman)
+    \end{proof}
+
+\end{example}
+
+% section Dynamic algorithms (end)
+
+\end{document}

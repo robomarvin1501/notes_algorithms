@@ -1,0 +1,174 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+
+\title{Lecture 4}
+\author{Gidon Rosalki}
+\date{2024-11-28}
+
+
+\begin{document}
+\maketitle
+
+\section{Fibonacci numbers}\label{sec:Fibonacci numbers} % (fold)
+The series $1, 1, 2, 3, 5, 8, \dots$, defined recursively as $\begin{cases}
+    a_1 = a_2 = 1 \\
+    a_n = a_{n - 1} + a_{n - 2} \\
+
+\end{cases}$ \\
+If instead of calculating in a tree, we calculate down the table, we only do
+$O(n)$ calculations, instead of $O(2^n)$
+
+\subsubsection{Schema for a solution - dynamic programming}\label{sec:Schema for a solution - dynamic programming} % (fold)
+\begin{enumerate}
+    \item Collections of sub problems
+    \item Writing a recursion formula
+    \item Define the table, and how to extract the solution
+    \item Analyse runtime
+    \item Proof of correctness of the recursion formula
+\end{enumerate}
+% subsubsection Schema for a solution - dynamic programming (end)
+
+\subsubsection{Examples}\label{sec:Examples} % (fold)
+\begin{example}[Programming task board]
+    Choose the programming problem for the $n$ upcoming weeks. For every week,
+    there are two choices, a hard task, and an easy task. For a difficult task,
+    in the $i$th week, we are compensated with $h_i > 0$ money, and $l_i > 0$ for
+    an easy task. For a hard task, we must first rest for a week, for which we
+    receive no money. We shall assume that before beginning, we have rested
+    for a week. \\
+    Input: $\left\{\left(h_i, l_i\right)\right\}_{i = 1}^n$ \\
+    Output: $\left\{s_i\right\}_{i = 1}^n$ such that
+    \begin{enumerate}
+        \item $\forall i \in [n]\ s_i \in \left\{0, l_i, h_i\right\}$
+        \item $\forall i \in [n] | s_i = h_i \implies s_{i - 1} = 0$
+        \item We have maximised $\displaystyle\sum_{}^{}s_i$
+    \end{enumerate}
+
+    \begin{proof}[Solution]
+        \begin{table}[h!]
+            \centering
+            \begin{tabular}{|c|c|c|c|}
+                \hline
+                 & 0 & $l$ & $h$ \\ \hline
+                 1 & $0$ & $2$ & $3$ \\ \hline
+                 2 & $0$ & $1$ & $10$ \\ \hline
+                 3 & $0$ & $2$ & $3$ \\ \hline
+                 4 & $0$ & $1$ & $10$ \\ \hline
+            \end{tabular}
+            \caption{}
+        \end{table}
+        So the greedy algorithm will return $7$ money, but the optimal solution returns $10$.
+
+        \begin{enumerate}
+            \item \textbf{Sub problems: } We find the optimal return that can be made in
+                $i$ weeks where $1 \leq i \leq n$
+            \item \textbf{Recursion algorithm: } $M_i = M[i] = \begin{cases}
+                0, &\text{ if }i = 0\\
+                \max \left\{l_1, h_1\right\}, &\text{ if }i = 1\\
+                \max \left\{M[i - 1] + l_i, M[i - 2] + h_i\right\}, &\text{ if } i > 1 \\
+            \end{cases}$
+            \item \textbf{Define a table: } Table $M$ of size $\left(n + 1\right) \times 1$,
+                we will fill from the $0$th cell until the $n$th cell according
+                to the recursion formula. \\
+                \textbf{See table 2} \\
+                At the time of filling the table, we will save for every cell the
+                choice that was made, we will pass over the table from the end
+                to the beginning, for the $i$th cell, if we chose an easy task, we will
+                assign "easy" in the week $i$ and continue the loop from $i - 1$,
+                if we chose a hard task, we will
+                assigned "hard" for the week $i$, and "rest" for the week $i - 1$,
+                and will continue the loop from $i - 2$.
+            \item \textbf{Runtime: } $O(n) \cdot O(1) = O(n)$
+            \item \textbf{Correctness proof: } \begin{enumerate}
+                \item \textbf{Correctness: } done
+                \item \textbf{Optimality: } For every $0 \leq i \leq n$, $M[i]$
+                    holds the optimal choice that we may make for the $i$th week.
+                    We shall prove this with induction on the order of filling the
+                    table. \\
+                    Basis: $0$: $0$ is the maximal element available in the week $0$. $1$: The maximal element is
+                    $\max(0, l_1, h_1)$, which is in fact $M[1]$ \\
+                    We will assume correctness until the $i$th cell, and prove it
+                    for the $i$th cell. \\
+                    In the $i$th week, there are 3 options:
+                    \begin{enumerate}
+                        \item Easy task: We will select $l_i$, there is no requirement
+                            on $i - 1$, so we take the optimal choice until $i - 1$, and this is
+                            $M[i - 1]$, from the inductive assumption, and so have
+                            $M[i - 1] + l_i$
+                        \item Hard task: We will select $h_1$, which has a requirement
+                            on $i - 1$ - rest. We will select $0$ in $i - 1$, and take
+                            the optimal choice to $i - 2$, and this is $M[i - 2]$,
+                            by the inductive assumption. So $M[i - 2] + h_i$
+                        \item Rest: This is never preferable to easy.
+                    \end{enumerate}
+                    so we get $\max \left(1, 2, 3\right) = M[i]$
+            \end{enumerate}
+
+        \end{enumerate}
+        \begin{table}[h!]
+            \centering
+            \begin{tabular}{|c|c|}
+                \hline
+                 0 & 0   \\ \hline
+                 1 & $3$ \\ \hline
+                 2 & $\max\left(M[1] + l_2 = 4, M[0] + h_2 = 10\right) = 10$ \\ \hline
+                 3 & $\max\left(M[2] + l_3 = 12, M[1] + h_3 = 6\right) = 12$ \\ \hline
+                 4 & $\max\left(M[3] + l_4 = 13, M[2] + h_3 = 20\right) = 20$ \\ \hline
+            \end{tabular}
+            \caption{}
+        \end{table}
+    \end{proof}
+\end{example}
+
+\begin{example}[Maximal substring]
+    Finding the longest shared substring between two strings. \\
+    Input: 2 strings, $X = x_1 dots x_n \land Y = y_1 \dots y_m$ \\
+    Output: The maximal substring of $X, Y$. Continuity is not required,
+    but order is.
+
+    Example problem: $X = ABCD \land Y = BDC$, Output $= BC$
+
+    \begin{proof}[Solution]
+        \begin{enumerate}
+            \item \textbf{Sub problems: } Find the maximal substring between
+                $X[..i]$ and $Y[..j]$ for $i \in [n] \land j \in [m]$
+            \item \textbf{Recursion formula: } $f(i, j)$ 0 the length of the maximal
+                substring of $X[..i] \land Y[..j]$. \[
+                    f \left(i, j\right) = \begin{cases}
+                        0, &\text{ if } i = 0 \lor j = 0 \\
+                        1 + f \left(i - 1, j - 1\right), &\text{ if } X_i = Y_j \\
+                        \max \left\{f(i - 1, j), f(i, j - 1)\right\}, &\text{ if } X_i \ne Y_j \\
+                    \end{cases}
+                \]
+        \end{enumerate}
+    \end{proof}
+\end{example}
+% subsubsection Examples (end)
+
+% section Fibonacci numbers (end)
+
+\end{document}

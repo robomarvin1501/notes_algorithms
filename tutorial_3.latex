@@ -115,7 +115,7 @@ same node. \\
 
 Let there be $G = \left(L, R, E\right)$ a double sided graph. We shall define $S = L$
 and \\
-$I = \left\{L' \subseteq L : \exists R' \subseteq R,\ \exists \Pi : L' \to R',\ s,t,\Pi \text{ is a perfect matching} \right\}$
+$I = \left\{L' \subseteq L : \exists R' \subseteq R,\ \exists \Pi : L' \to R',\ : \Pi \text{ is a perfect matching} \right\}$
 
 \begin{theorem}[]
     $M$ is a matroid.
