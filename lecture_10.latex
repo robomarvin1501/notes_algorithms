@@ -1,0 +1,125 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 10}
+\author{Gidon Rosalki}
+\date{2024-12-01}
+
+
+\begin{document}
+\maketitle
+\section{Dynamic algorithms}\label{sec:Dynamic algorithms} % (fold)
+\begin{example}[Task assignment]
+    Input: A graph with a top line and a bottom line, where each node in the top
+    is connected to the next in both the top and bottom, and vice versa. Both open and
+    close from the same node
+    Output: The path with the lowest price in the graph from $S$ to $F$, where the
+    price of the path is the sum of the prices of the edges.
+
+    Sub problem: The optimal path from every node in the graph (aside from $S, F$)
+    to $F$.
+
+    Symbols: We will write $p_u[k]$ to be the optimal price to travel from $u_k$
+    to $F$, and $p_d[k]$ to be the optimal price from $d_k$ to $F$
+
+    Recursive formula: First formula: $p^* = \min \left\{x_1 + p_u[1], y_1 + p_d[1]\right\}$ \\
+    General recursive formula: \[
+        p_u[k] = \begin{cases}
+            X_{n + 1}, &\text{ if }k = n\\
+            \min \left\{X_{k + 1} + p_u[k + 1], a_{k + 1} + p_d[k + 1]\right\}, &\text{ if }k < n\\
+        \end{cases}
+    \]
+    \begin{proof}[Solution]
+        Algorithm:
+        \begin{enumerate}
+            \item Preprocessing: We will define the table $T$, with $n + 1$ columns,
+                and 2 rows $u$ and $d$, where $T[u, k] = p_u[k] \land T[d, k] = p_d[k]$,
+                and $T[u, 0] = T[d, 0] = p^*$
+            \item Initialisation: We will fill the $n$th column of the table according to the
+                basis of the recursion: $T[u, n] = X_{n + 1}$ and $T[d, n] = Y_{n + 1}$.
+            \item Iteration: We will fill the table $T$ in $n$ iteration, where
+                in the $i$th iteration where $1 \leq k \leq n - 1$ we will fill the
+                $k = n - i$th column according to the recursive formula. \[
+                    T[u, k] = \min \left\{X_{k + 1} + T[u, k + 1], a_{k + 1} + T[d, k + 1]\right\}
+                \] (and similarly for the row $d$)
+                In the $n$th iteration, we will fill the cell $T[u, 0]$ according to the recursion
+                formula \[
+                    T[u, 0] = \min \left\{X_1 + T[u, 1], Y_1 + T[d, 1]\right\}
+                \]
+            \item End: We return $T[u, 0]$
+        \end{enumerate}
+
+        Runtime: The table $T$ has $O(n)$ cells, and we fill the input in runtime $O(1)$.
+        In total: $O(n)$.
+
+        What if we want to return the optimal path, and not just its price? We will
+        recall while filling each cell of the table whether the choice "d" or "u"
+        was minimal, and will return this path.
+
+        Proof of correctness: Trivial with induction. We will not be required in
+        the exam to prove correctness for dynamic algorithms.
+    \end{proof}
+
+\end{example}
+
+\begin{example}[Multiplying 2 square matrices]
+    What does it take to multiply 2 matrices? $C = AB$, where $A \in M_{n \times t} \land B \in M_{t \times m}$
+    \[
+        \forall i \in [n] \land \forall j \in [m]\ C_{ij} = \displaystyle\sum_{k = 1}^{t} a_{ik}b_{kj}
+    \]
+    The price of calculating $C_{ij}$ is $t$ multiplications, and $t$ sums. We will
+    count multiplications in order to calculate $C$, the price is $n \cdot t \cdot m$.
+
+    For 3 matrices $D = ABC$, as we learnt in linear algebra $A(BC) = D = (AB)C$. However,
+    the prices may not be equivalent, consider $A \in M_{10 \times 50}\ B \in M_{50 \times 20}\ C \in M_{20 \times 100}$.
+    Calculating $(AB)C$ costs $2 \times 10^4$, but for $A(BC)$, the cost of $BC$ is already $10^5 >> 10^4$,
+    without even completing the calculation.
+
+    Input: $n + 1$ numbers $p_0, \dots, p_n$ which signify the dimensions of the
+    $n$ matrices $A_1, \dots, A_n$, where the matrix $A_i$ is the matrix with $p_{i - 1}$
+    rows and $p_i$ columns. \\
+    Output: The order of the multiplications (placement of brackets) to calculate the
+    multiplication $B = A_1 A_2 \dots A_n$ in a minimal time. The number of possible
+    solutions (related to Catalan numbers) is approximately $4^n$. \\
+    We have split the problem of optimal calculation into $B_{1n} = A_1 \dots A_n$
+    to optimality calculations of sub problems as follows: We will find the
+    multiplication $B_{1k} = A_1 \dots A_k$ where $1 \leq k \leq n - 1$, and adding the suitable
+    $1 \leq k \leq n - 1\ B_{k + 1, n} = A_{k + 1} \dots A_n$. When we continue to split,
+    we will reach the following sub problems, which are all the different sub prooblems
+    which we will need to solve: to calculate optimally the matrix $B_{ij} = A_i \dots A_j$
+    where $1 \leq i \leq j \leq n$: \\
+    Symbol: We will write $P[i, j]$ to be the price of optimally calculating the matrix
+    $B_{ij}$. \\
+    Recursive formula: $P[i, j] = \begin{cases}
+        0, &\text{ if }i = j\\
+        \displaystyle\min_{i \leq k \leq j - 1} \left\{P[i, k] + P[k + 1, j] + p_{i - 1} \cdot p_k \cdot p_j\right\}, &\text{ if }i < j
+    \end{cases}$
+\end{example}
+
+\end{document}
