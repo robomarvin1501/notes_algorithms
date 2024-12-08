@@ -1,0 +1,103 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 11}
+\author{Gidon Rosalki}
+\date{2024-12-04}
+
+
+\begin{document}
+\maketitle
+\section{Multiplying matrices problem}\label{sec:Multiplying matrices problem} % (fold)
+\begin{example}[Multiplying 2 matrices]
+    Input: $n + 1$ natural numbers $p_0, \dots, p_n$, representative of the dimensions
+    of the $n$ matrices $A_1, \dots, A_n$, where $A_i$ is of dimensions $p_{i - 1} \times p_i$ \\
+    Output: Order of multiplying the matrices (inserting brackets) to calculate
+    $B = A_1 \dots A_n$ at the lowest number of calculations.
+
+    \begin{proof}[Solution]
+        We will use $P[1,k]$ to be the optimal price for the calculation of $B_{1,k} = A_1 A_2 \dots A_k$,
+        and $P[k+1, n]$ to be the optimal price for the calculation of $B_{k+1,n} = A_{k+1} \dots A_n$.
+        Therefore the price of the overall problem is $P[1, n]$, and the first recursive
+        formula is $P[1, n] = \displaystyle\min_{1 \leq k \leq n - 1} \left\{P[1, k] + P[k + 1, n] + p_0 p_k p_n\right\}$. \\
+        When we continue to split, we will notice that every sub problem we see is
+        of the following style: We will calculate the minimal price, the multiplication
+        $1 \leq i \leq j \leq n\ B_{i, j} = A_i A_{i + 1} \dots A_j$, of which there
+        are $O \left(n^2\right) = \binom{n}{2} + n$. We will also write $P[i, j]$
+        to be the optimal price of the calculation $B_{i,j}$. \\
+        The general recursive formula: \[
+            P[i, j] = \begin{cases}
+                0, &\text{ if } i = j \\
+                \displaystyle\min_{i \leq k < j} \left\{P[i, l] + P[k+1, j] + p_{i -1} p_k p_j\right\}, &\text{ otherwise } \\
+            \end{cases}
+        \]
+    \end{proof}
+
+    \begin{proof}[Algorithm]
+        \begin{table}[h!]
+            \centering
+            \begin{tabular}{|c|c|c|c|}
+                \hline
+                 $n$ & $0$ & $2$ & - \\ \hline
+                 $j$ & $0$ & - & - \\ \hline
+                 $1$ & - & - & - \\ \hline
+                  & $1$ & $i$ & $n$ \\ \hline
+            \end{tabular}
+            \caption{}
+        \end{table}
+        We are only interested in the upper left triangle (including the diagonal),
+        since below that is the same work. \\
+
+        We will define the table $T$ of size $n \times n$. We want to write for
+        every $1 \leq i \leq j \leq n$ in the cell $T[i, j]$ the price $P[i, j]$.
+        \begin{enumerate}
+            \item Initialisation: We will define $\forall i \in [n]\ T[i, i] = 0$
+            \item Iteration: We will fill the table in $(n - 1)$ iterations, where in the
+                iteration $1 \leq d \leq n - 1$ we will fill the cells $T[i, j]$,
+                where $j - i = d$ according to the recursive formula \[
+                    T[i, j] = \displaystyle\min_{1 \leq k \leq j - 1} \left\{T[i, k] + T[k + 1, j] + p_{i - 1} p_k p_j\right\}
+                \]
+            \item Ending: We return $T[1, n]$
+        \end{enumerate}
+
+        \textbf{Runtime:} We will show that filling each cell is $O \left(n\right)$.
+        It is sufficient to see that in the filling of the cell $T[i, j]$ (for every $1 \leq i < j \leq n$),
+        the cells that affect them in the recursive formula have already been filled in
+        the previous iteration. It is true that when $k < j$ that $k - i < j - i = d$.
+        Additionally, $j - (k + 1) < j - i = d$. There are in total $O \left(n^2\right)$ cells,
+        so therefore the overall runtime will be $O \left(n^3\right)$.
+
+        In order to return the correct distribution of brackets, we will save during
+        the filling of each cell the choice of $k$ which enables the minimum in the
+        recursive formula.
+    \end{proof}
+\end{example}
+% section Multiplying matrices problem (end)
+
+\end{document}

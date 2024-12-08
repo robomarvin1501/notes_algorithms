@@ -1,0 +1,124 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Tutorial 5}
+\author{Gidon Rosalki}
+\date{2024-12-05}
+
+
+\begin{document}
+\maketitle
+\section{Dynamic algorithms}\label{sec:Dynamic algorithms} % (fold)
+\begin{example}[The railroad problem]
+    \textbf{Input:} \begin{enumerate}
+        \item $L \in \N$ - length of the railroad
+        \item $[k]$ - types of connections
+        \item $N \in \N$ sections, such that $\forall i \in [N]$ the section $i$
+            defines: \begin{itemize}
+                \item $p_i \in \N$ - the price of the section
+                \item $d_i \in \N$ - the length
+                \item $s_i \in [k]$ - type of beginning connection
+                \item $e_i \in [k]$ - type of end connection
+            \end{itemize}
+    \end{enumerate}
+    \textbf{Output:} The minimal price of a legal railroad of length $L$, such
+    that a railroad is legal if the section $i$ is connected to the section
+    $j$ \textbf{if and only if} $s_i = e_j$
+
+    \begin{proof}[Algorithm]
+        \begin{itemize}
+            \item \textbf{Sub problems:} finding the minimal price of a railroad
+                of length $l$ for all $0 \leq l \leq L$, which ends with the
+                connection type $k \in [K]$
+            \item \textbf{Recursive formula: }\[
+                    \stackrel{f \left(l, k\right)}{0 \leq k \leq L \land k \in [K]} = \begin{cases}
+                        0, &\text{ if } l = 0 \\
+                        \displaystyle\min_{1 \leq i \leq N : d_i \leq l \land e_i = k} \left\{p_i + f \left(l - d_i, s_i\right)\right\}, &\text{ if } l > 0 \\
+                    \end{cases}
+                \]
+            \item \textbf{Table:} $T_{(L + 1) \times k}$. We will fill the bottom row
+                from the basis of the recursive formula, and then we will iterate
+                upwards through the rows, filling them based off the row below them.
+            \item \textbf{Runtime:} $O \left(Lk\right) \times O(N)$. Remember, $L$ is
+                just a number given in bits, so $L$ is actually exponential.
+        \end{itemize}
+    \end{proof}
+\end{example}
+
+\begin{example}[All pairs shortest paths]
+    \textbf{Input:} \begin{enumerate}
+        \item Graph $G = \left(V, E\right)$ (assuming there are no negative cycles)
+        \item Weight function $w: E \to \R$ \\
+            We will also say that $|V| = n$
+    \end{enumerate}
+    \textbf{Output:}  A matrix of size $n \times n$, such that in the cell $\left(i, j\right)$
+    there is the minimal weight of the path from $i$ to $j$
+
+    \begin{proof}[Algorithm]
+        \begin{itemize}
+            \item \textbf{Sub problems:} For all $1 \leq i,j \leq n$ and $0 \leq m \leq n - 1$,
+                we will find the minimal weight of a path from $v_i$ to $v_j$,
+                which uses at the most $m$ edges.
+            \item \textbf{Recursive formula:}\[
+                    f \left(i, j, m\right) = \begin{cases}
+                        0, &\text{ if } i = j\\
+                        \infty, & \text{ if } i \ne j, m = 0 \\
+                    \end{cases}
+                \]
+                This is our base case. Let us consider the general case: \[
+                    f \left(i, j, m\right) = \displaystyle\min_{\left(v_k, v_j\right) \in V} \left\{f \left(i, k, m - 1\right) + w \left(v_{k - 1}, v_j\right)\right\}
+                \]
+            \item \textbf{Runtime:} $O \left(n^3\right) \times O \left(n\right)$
+        \end{itemize}
+    \end{proof}
+
+    \begin{proof}[Algorithm 3 - Floyd-Warshall]
+        \begin{enumerate}
+            \item \textbf{Sub problems:} We will number $V:\ v_1, \dots, v_n$. For
+                every $1 \leq i, j, k \leq n$ we will find the minimal weight
+                from $v_i$ to $v_j$ which only passes through $\left\{v_1, \dots, v_k\right\}$
+            \item \textbf{Recursive formula:} \[
+                    f \left(i, j, 0\right) = \begin{cases}
+                        0, &\text{ if }i = j\\
+                        w \left(i, j\right), &\text{ if } \left(v_i, v_j\right) \in E \\
+                        \infty, &\text{ if } \text{else} \\
+                    \end{cases}
+                \]
+                General formula: \[
+                    f \left(i, j, k\right) = \min \left\{f \left(i, j, k - 1\right) + f \left(i, k, k - 1\right) + f \left(k, j, k - 1\right)\right\}
+                \]
+
+        \end{enumerate}
+        % TODO complete
+    \end{proof}
+\end{example}
+% section Dynamic algorithms (end)
+
+
+\end{document}
