@@ -1,0 +1,79 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 13}
+\author{Gidon Rosalki}
+\date{2024-12-11}
+
+
+\begin{document}
+\maketitle
+We will look at two types of problem: Maximisation and minimasation.
+
+\begin{definition}[]
+    Let there be $S$ the solution space of some given algorithm problem, and $q: S \to \R^+$,
+    a function that maps a solution to a value.
+
+    A \textbf{maximisation} problem searches $s \in S : q \left(s\right) = \displaystyle\max_{s \in S} \left\{q \left(s\right)\right\}$
+    A \textbf{minimisation} problem searches $s \in S : q \left(s\right) = \displaystyle\min_{s \in S} \left\{q \left(s\right)\right\}$
+\end{definition}
+
+\begin{definition}[]
+    For $c > 1$ we will say that an algorithm that approaches $c$ is a maximisation
+    problem if for every input, the algorithm returns a legal solution $s$ such that \[
+        q \left(s\right) \geq \displaystyle\frac{q \left(s'\right)}{c}
+    \]
+    For $c > 1$ we will say that an algorithm that approaches $c$ is a minimisation
+    problem if for every input, the algorithm returns a legal solution $s$ such that \[
+        q \left(s\right) \leq \displaystyle\frac{q \left(s'\right)}{c}
+    \]
+\end{definition}
+
+\begin{example}[Collection by sets]
+    \textbf{Input:} A natural number $n$, $r$ subsets $A_1, \dots, A_r$ of $[n]$
+    such that \[
+        \displaystyle\bigcup_{i \in [r]}^{}A_i = [n]
+    \]
+
+    \textbf{Output:} Find a subset $S \subseteq [r]$ of minimal indices such that \[
+        \displaystyle\bigcup_{i \in S}^{}A_i = [n]
+    \]
+    This problem is $NP$ hard. So let's find an approximation algorithm.
+
+    \begin{proof}[Solution - Greedy]
+        \begin{enumerate}
+            \item \textbf{Initialisation:} $G = \emptyset \land X = [n]$
+            \item \textbf{Iteration:} Let $i^* \in [r]$ such that $|X \cap A_{i^*}| = \displaystyle\max_{i \in [r]} \left\{|A_i \cap X|\right\}$
+            \item We will add the sets to the collection $G = G \cup \left\{i^*\right\}$, we will remove the
+                elements that have been included in the overall set $X = X \setminus A_{i^*}$
+            \item We will stop when all the elements have been picked: $X  = \emptyset$
+        \end{enumerate}
+    \end{proof}
+\end{example}
+\end{document}

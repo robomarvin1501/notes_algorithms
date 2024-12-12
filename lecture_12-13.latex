@@ -1,0 +1,174 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 12}
+\author{Gidon Rosalki}
+\date{2024-12-08}
+
+
+\begin{document}
+\maketitle
+\section{Dynamic algorithms}\label{sec:Dynamic algorithms} % (fold)
+\begin{example}[The complete knapsack problem]
+    Input: $W$ - the maximal weight that the knapsack can take, and $n$ pairs of numbers $\left(v_1, w_1\right), \dots, \left(v_n, w_n\right)$.
+    $v_i$ - the value of the $i$th item, $w_i$ - the weight of the $i$th item. We
+    may not split up the items. \\
+    Output: $S \subseteq [n]$ such that $\displaystyle\sum_{i \in S}^{}w_i \leq W$,
+    and such that $\displaystyle\sum_{i \in S}^{}v_i$ is maximal given this.
+
+    The number of possible solutions is very large, can be up to $2^n$.
+    \begin{proof}[Solution - Greedy]
+        Can we use a greedy algorithm? Always taking the most expensive item, or
+        always taking the largest specific value (dividing by weight or something).
+    \end{proof}
+
+    \begin{proof}[Solution - Dynamic]
+        Symbols: For $1 \leq i \leq n$ and $0 \leq u \leq W$, we will write $k[i, u]$ to
+        be the optimal solution of the complete knapsack problem with the items $\left\{i, i + 1, \dots, n\right\}$,
+        and the remaining weight in the knapsack is $u$
+
+        First recursive formula: $k \left[1, W\right] = \max \left\{v_1 + k \left[2, W - w_1\right], k \left[2, W\right]\right\}$ \\
+        General recursive formula: $k \left[i, u\right] = \begin{cases}
+            v_n, &\text{ if }i = n, w_n \leq u\\
+            0, &\text{ if }i = n, w_n > u\\
+
+            k[i + 1, u], &\text{ if }i < n, w_i > u\\
+            \max \left\{v_i + k \left[i + 1, u - w_i\right], k[i + 1, u]\right\}, &\text{ if }i < n, w_i \leq u\\
+        \end{cases}$
+
+        Number of different sub problems: The sub problems of the complete knapsack with the values $\left\{i + 1, \dots, n\right\}$
+        are $0 \leq u \leq W$. The set of  weights are the numbers of the style $\left\{W - \displaystyle\sum_{i \in S}^{}w_i\right\}_{S \subseteq [n]}$,
+        in the assumption that these numbers are non negative.
+
+        Facilitating assumption: we will assume that $W$ and all the weights
+        $w_1, \dots, w_n$ are natural numbers. So all
+        the weights $u$ in the sub problem will be whole numbers between $0$ and $W$,
+        and in total there will be $W + 1$ numbers such as this.
+
+        Given the assumption that $W$, and all the weights $w_1, \dots, w_n$ are natural
+        numebrs, the number of different sub problems are at most the number of pairs
+        $1 \leq i \leq n : \left(i, u\right)$. $u$ is a natural numbers between $0$ and
+        $W$, which is $n \cdot \left(W + 1\right)$
+
+        \textbf{Algorithm:} We will define the table $T$ woth $n$ rows, and $W + 1$ columns,
+        and we want $T[i, u] = k[i, u]$.
+        \begin{enumerate}
+            \item \textbf{Initialisation:} We will define $T[n, u] = \begin{cases}
+                0, &\text{ if }u < w_n\\
+                v_n, &\text{ if }u \geq w_n\\
+            \end{cases}$
+            \item \textbf{Iteration:} We will fill in the rest of the table in $n - 1$ iterations,
+                where in the $1 \leq k \leq n - 1$, we will fill in the row $i = n - k$
+                according to the following formula: $T[i, u] = \begin{cases}
+                    T[i + 1, u], &\text{ if }w_i > u\\
+                    \max \left\{v_i + T[i + 1, u - w_i], T[i + 1, u]\right\}, &\text{ if }w_i \leq u\\
+                \end{cases}$
+            \item End: We return $T[1, W]$
+        \end{enumerate}
+
+        Runtime: $O \left(n W\right)$
+    \end{proof}
+\end{example}
+% section Dynamic algorithms (end)
+
+\section{Approximation algorithms}\label{sec:Approximation algorithms} % (fold)
+\begin{example}[Load balancing/scheduling]
+    \textbf{Input:} A number $k$ of identical machines, and $n$ jobs of length $t_1, \dots, t_n$
+    which need to occur (on the machines). \\
+    \textbf{Objective:} to find a schedule $S:[n] \to [k]$ which has the minimal finish time
+    for the most busy machine. \[
+        L_j(S) = \displaystyle\sum_{i = 1 \land S(i) = j}^{n}t_i \land q(S) = \displaystyle\max_{j \in [k]} L_j(S)
+    \]
+    In other words, we want to find $S^*$ which brings $q(S^*)$ to the minimum value.
+    Example: 2 machines, length of tasks: $\left\{1,5,1,2\right\}$. So we assign $5$ to the
+    first machine, and $\left\{1, 1, 2\right\}$ to the second machine, and thus $q(S^*) = 5$
+
+    This problem has no solution in polynomial time. Even for $k = 2$ the problem is
+    NP-hard.
+
+    \textbf{New objective:} To find an efficient algorithm (polynomial) that
+    brings a solution that is "close enough". The algorithm $A$ approaches-$\alpha$ (for $\alpha > 1$)
+    if $\displaystyle\frac{q(A)}{q(S^*)} < \alpha$ for every input $k$ and $t_1, \dots, t_n$
+
+    \begin{proof}[Solution - Greedy algorithm]
+        We shall order the tasks arbitrarily, and at every step we will put the task
+        on the machine which is the least busy at the given step.
+
+        \begin{theorem}[]
+            The greedy algorithm approaches $\left(2 - \displaystyle\frac{1}{k}\right)$ for the
+            load balancing problem.
+
+            \begin{proof}[Proof (relying on the two lemmas)]
+                We will write $J^*$ to be the most busy machine in $G$. We
+                shall assume that it takes the final task in the iteration $1 \leq l \leq n$,
+                (we will assume that the tasks are sorted $t_1, \dots, t_n$).
+                We will define for every machine $j$ $L_i'(G)$ to be the business of the
+                $j$th machine until the iteration $l - 1$, so:
+                $L_j'(G) = \displaystyle\sum_{i = 1 : G(i) = j}^{l - 1} t_i$.
+                $L_{jk} \left(G\right) - L_{jk}(G) t_l$. \\
+                In the step where we chose where to put $l$: \begin{align*}
+                    q \left(G\right) &= \displaystyle\max_{j \in [k]} \left(G\right) \\
+                                     &= L_{J^*} \left(G\right) \\
+                                     &= L'_{J^*} \left(G\right) + t_l \\
+                                     &= \displaystyle\min_{j \in [k]} L_j' \left(G\right) + t_l \\
+                                     &\leq \displaystyle\frac{1}{k} \displaystyle\sum_{j = 1}^{k}L_j' \left(G\right) + t_l \\
+                                     &= \displaystyle\frac{1}{k} \displaystyle\sum_{j = 1}^{k} \displaystyle\sum_{i = 1}^{l - 1} t_i + t_l \\
+                                     &= \displaystyle\frac{1}{k} \displaystyle\sum_{i = 1}^{l}t_i + \left(1 - \displaystyle\frac{1}{k}\right)t_l \\
+                                     &= \displaystyle\frac{1}{k} \displaystyle\sum_{i = 1}^{n}t_i + \left(1 - \displaystyle\frac{1}{k}\right)t_{max} \\
+                                     &\leq \left(2 - \displaystyle\frac{1}{k}\right) q \left(S^*\right)
+                \end{align*}
+            \end{proof}
+        \end{theorem}
+
+        \begin{theorem}[Lemma 1]
+            Let there be $t_{max}$ the longest task. $q(S^*) \geq t_{max}$
+
+            \begin{proof}[Proof ]
+                Let there be $S^*$, the optimal schedule, $q(S^*) = \displaystyle\max_{j \in [k]} L_J(S^*) \geq L_{S^*(t_{max}}(S^*) \geq t_{max}$
+            \end{proof}
+        \end{theorem}
+
+        \begin{theorem}[Lemma 2]
+            $q(S^*) \geq \displaystyle\frac{1}{k} \displaystyle\sum_{i = 1}^{n} t_i$
+
+            \begin{proof}[Proof ]
+                \begin{align*}
+                    q(S^*) = \displaystyle\max_{j \in [k]} \left(L_j(S^*)\right) \\
+                    &\geq \displaystyle\frac{1}{k} \displaystyle\sum_{j = 1}^{k} L_j \left(S^*\right) \\
+                    &= \displaystyle\frac{1}{k} \displaystyle\sum_{j = 1}^{k} \displaystyle\sum_{i = 1 : L(i) = j}^{n}t_i \\
+                    &= \displaystyle\frac{1}{k} \displaystyle\sum_{i = 1}^{n} t_i
+                \end{align*}
+            \end{proof}
+        \end{theorem}
+    \end{proof}
+\end{example}
+% section Approximation algorithms (end)
+
+
+\end{document}
