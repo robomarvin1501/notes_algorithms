@@ -1,0 +1,177 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Tutorial 6}
+\author{Gidon Rosalki}
+\date{2024-12-12}
+
+
+\begin{document}
+\maketitle
+\section{Linear programming}\label{sec:Linear programming} % (fold)
+\subsubsection{What are linear programming problems:}\label{sec:What are linear programming problems:} % (fold)
+In linear programming problems, the optimal value for which we are searching is a
+\textbf{linear function}, and the requirements of the solution are
+\textbf{linear inequalities}.
+
+\begin{definition}[Standard representation]
+    An optimisation problem will be called a \textbf{linear programming problem} if
+    it can be written in the following style: \[
+        \displaystyle\max_{x \in \R^n} c^T \cdot x | Ax \leq b \land x \geq 0
+    \]
+    Where $x \in \R^n,\ C \in \R^n,\ A \in M_{m \times n} \left(\R\right),\ b \in \R^m$
+\end{definition}
+
+\begin{example}[]
+    How do we represent the following problem in the standard representation?
+    \begin{align*}
+        \displaystyle\max_{} \left\{x_1 + 2x_2\right\} \\
+        4x_1 - x_2 &\leq 3 \\
+        -2x_1 - 2x_2 &\leq -100 \\
+        x_1 &\geq 0 \\
+        x_2 &\geq 0
+    \end{align*}
+
+    \begin{proof}[Solution]
+        \begin{align*}
+            C &= \begin{bmatrix}
+                1 \\
+                2
+            \end{bmatrix} \\
+                A &= \begin{bmatrix}
+                    4 & -1 \\
+                    -2 & -2
+                \end{bmatrix} \\
+                b &= \begin{bmatrix}
+                    3 \\
+                    100
+                \end{bmatrix}
+        \end{align*}
+    \end{proof}
+\end{example}
+% subsubsection What are linear programming problems: (end)
+
+\subsubsection{Geometry of linear programming}\label{sec:Geometry of linear programming} % (fold)
+Let there be $a_j \in \R^n$ (note, this is a line, since we have $m$ lines, and $n$ columns),
+and a scalar $b_j$.
+\begin{itemize}
+    \item On a plane = $\left\{x \in \R^n | a_j^T x = b_j\right\}$ \[
+            \begin{bmatrix}
+                - & a_1 -  \\
+                - & a_j & - \\
+                - & a_m & -
+            \end{bmatrix} \begin{bmatrix}
+                | \\
+                x \\
+                |
+            \end{bmatrix} \leq \begin{bmatrix}
+                | \\
+                b \\
+                |
+            \end{bmatrix}
+        \]
+
+    \item Hyperplane/Halfspace: $\left\{x \in \R^n | a_j^T x \leq b_j\right\}$
+    \item Polyhedron: $\left\{x \in \R^n | Ax \leq b\right\}$ where $A \in M_{m \times n}\left(\R\right) \land b \in R^m$
+\end{itemize}
+
+(If you draw out lines representing all the various requirements, you see it draws
+a polyhedron / volume, etc. Did this briefly in A levels, but only geometrically.)
+% subsubsection Geometry of linear programming (end)
+
+\subsubsection{Partial knapsack problem}\label{sec:Partial knapsack problem} % (fold)
+Knapsack problem, can take parts of items.
+\textbf{Input:} $W$ - maximum weight, $\left(v_1, w_1\right), \dots, \left(v_n, w_n\right)$ - items values and weights. \\
+\textbf{Output:} A list of numbers $0 \leq x_1, \dots, x_n \leq 1$ such that $x_i$ is
+the partial amount of $i$ that enables the limitation of weight: \[
+    \displaystyle\sum_{i = 1}^{n}w_i x_i \leq W
+\]
+
+How can we convert this to linear programming? \begin{align*}
+    \displaystyle\max_{x \in \R^n} \left\{C^Tx\right\} &| Ax \leq b \land x \geq 0 \\
+    C &= \begin{bmatrix}
+        v_1  \\
+        \vdots  \\
+        v_n
+    \end{bmatrix} \\
+        A &= \begin{bmatrix}
+            w_1 & \dots & w_n \\
+            1 & 0 & 0 \\
+            \vdots & \ddots & \vdots \\
+            0 & \dots & 1 \\
+        \end{bmatrix} \\
+            b &= \begin{bmatrix}
+                W  \\
+                1 \\
+                \vdots \\
+                1
+            \end{bmatrix}
+\end{align*}
+% subsubsection Partial knapsack problem (end)
+
+\subsubsection{Complete knapsack problem}\label{sec:Complete knapsack problem} % (fold)
+Same as partial, but $\forall i\ x_i \in \left\{0, 1\right\}$, which switched this problem
+to be NP-hard. Note that this has the exact same first 3 requirements as the
+partial version, but with one additional requirement: \begin{align*}
+    \displaystyle\max_{} \left\{c^T \cdot x\right\} : Ax \leq b \land x \geq 0 \land x \in \Z^n
+\end{align*}
+
+To solve this \textbf{Integer Linear Programming} problem, we switch to a linear
+programming problem, solve it.
+% subsubsection Complete knapsack problem (end)
+
+\begin{example}[Removal of triangles]
+    \textbf{Input:} $G = \left(V, E\right)$ - an undirected graph \\
+    \textbf{Output:} $S \subseteq E$ of minimal size (optimal), such that $G' = \left(V, E \setminus S\right)$
+    has no triangles (correctness)
+
+    \begin{proof}[Solution]
+        We shall let $x \left(e\right) = \begin{cases}
+            1, &\text{ if }e \in S\\
+            0, &\text{ if }e \notin S\\
+        \end{cases}$.
+        \begin{enumerate}
+            \item \begin{align*}
+                    \displaystyle\min_{} \left\{|S|\right\} &= \displaystyle\min_{} \left\{\displaystyle\sum_{e \in S}^{}x \left(e\right)\right\} \\
+                                                            &= \displaystyle\min_{} \left\{\displaystyle\sum_{}^{}x_i\right\}
+                                                            &= \displaystyle\max_{} \left\{\displaystyle\sum_{}^{}-x_i\right\}
+                                                            &\implies C^T = \left[-1, \dots, -1\right]
+                \end{align*}
+            \item We will create an additional requirement that for every 3 edges of
+                a triangle in $G$, at least one of the edges is in $S$, which is to say:
+                \[
+                    \forall u, v, w \in V: \left\{u, v\right\},\ \left\{v, w\right\},\ \left\{u, w\right\} \in E : x \left(u, v\right) + x \left(v, w\right) + x \left(u, w\right) \geq 1
+                \]
+            \item $x \in \left\{0, 1\right\} \implies x \geq 0 \land x \leq 1 \land x \in \Z$
+        \end{enumerate}
+    \end{proof}
+\end{example}
+% section Linear programming (end)
+
+\end{document}

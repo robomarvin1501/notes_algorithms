@@ -55,7 +55,7 @@ We will look at two types of problem: Maximisation and minimasation.
     \]
 \end{definition}
 
-\begin{example}[Collection by sets]
+\begin{example}[Minimum set cover]
     \textbf{Input:} A natural number $n$, $r$ subsets $A_1, \dots, A_r$ of $[n]$
     such that \[
         \displaystyle\bigcup_{i \in [r]}^{}A_i = [n]

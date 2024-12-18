@@ -1,0 +1,197 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 14}
+\author{Gidon Rosalki}
+\date{2024-12-15}
+
+
+\begin{document}
+\maketitle
+\begin{example}[Minimum set cover]
+    \textbf{Input:} A natural number $n$, $r$ subsets $A_1, \dots, A_r$ of $[n]$
+    such that \[
+        \displaystyle\bigcup_{i \in [r]}^{}A_i = [n]
+    \]
+
+    \textbf{Output:} Find a subset $S \subseteq [r]$ of minimal indices such that \[
+        \displaystyle\bigcup_{i \in S}^{}A_i = [n]
+    \]
+    This problem is $NP$ hard. So let's find an approximation algorithm.
+
+    \begin{proof}[Solution - Greedy]
+        \begin{enumerate}
+            \item \textbf{Initialisation:} $G = \emptyset \land X = [n]$
+            \item \textbf{Iteration:} Let $i^* \in [r]$ such that $|X \cap A_{i^*}| = \displaystyle\max_{i \in [r]} \left\{|A_i \cap X|\right\}$
+            \item We will add the sets to the collection $G = G \cup \left\{i^*\right\}$, we will remove the
+                elements that have been included in the overall set $X = X \setminus A_{i^*}$
+            \item We will stop when all the elements have been picked: $X  = \emptyset$
+        \end{enumerate}
+
+        Symbols: $t$ is the number of iterations of the algorithm, $|S^*| = k$ the size
+        of the optimal solution, and $X_j$ the set of elements that remain to be
+        contained after the $j$th iteration ($1 \leq j \leq t$)
+
+        \begin{theorem}[Lemma 1]
+            \[
+                \forall 1 \leq j \leq t - 1\ |X_{j + 1}| \leq \left(1 - \displaystyle\frac{1}{k}\right)|X_j|
+            \]
+
+            \begin{proof}[Proof ]
+                \begin{align*}
+                    X_j &= X_j \cap [n] \\
+                        &= X_j \cap \left(\displaystyle\bigcup_{i \in S^*}^{}A_i\right) \\
+                        &= \displaystyle\bigcup_{i \in S^*}^{} \left(X_j \cap A_i\right) \\
+                    \implies |X_j| &= |\displaystyle\bigcup_{i \in S^*}^{} \left(X_j \cap A_i\right)| \\
+                                   &\leq \displaystyle\sum_{i \in S^*}^{}|X_j \cap A_i| \\
+                    \implies \displaystyle\max_{i \in S^*} |\left\{X_j \cap A_i\right\}| &\geq \displaystyle\frac{1}{k} \displaystyle\sum_{i \in S^*}^{} ZX_j \cap A_i| \\
+                                                                                         &\geq \displaystyle\frac{1}{k} |X_j|
+                \end{align*}
+                So there exists a set that contains $\displaystyle\frac{1}{k}$ of what remains.
+                From the greedy algorithm, if we chose $i^*$ in the iteration $j + 1$,
+                $| A_{i^*} \cap X_j \geq \displaystyle\frac{1}{k} |X_j|$.
+                \begin{align*}
+                    |X_{j + 1}| &= |X_j \setminus A_{i^*}| \\
+                                &= |X_j \setminus \left(A_{i^*} \cap X_j\right)| \\
+                                &= |X_j| - |A_{i^*} \cap X_j| \\
+                                &\leq |X_j| - \displaystyle\frac{1}{k} |X_j| \\
+                                &= \left(1 - \displaystyle\frac{1}{k}\right)|X_j|
+                \end{align*}
+            \end{proof}
+        \end{theorem}
+
+        \begin{theorem}[Lemma 2]
+            \[
+                \forall 0 < x \leq 1\ 1 - x < e^{-x}
+            \]
+        \end{theorem}
+    \end{proof}
+\end{example}
+
+\begin{theorem}[]
+    \[
+        t \leq k \lceil \ln n \rceil
+    \]
+
+    We will consider saying that the algorithm gives an approximation of $\lceil \ln n \rceil$.
+    \begin{proof}[Proof ]
+        We will assume that the algorithm runs $t = k \lceil \ln n \rceil$ iterations,
+        and did not contain all the elements.
+        \begin{align*}
+            1 \leq |X_t| &\leq \left(1 - \displaystyle\frac{1}{k}\right)X_{t - 1} \\
+                         &\leq \left(1 - \displaystyle\frac{1}{k}\right)^2 X_{t - 2} \\
+                         &\leq \vdots \\
+                         &\leq \left(1 - \displaystyle\frac{1}{k}\right)^t |X_0| \\
+                         &< e^{-\displaystyle\frac{1}{k}t \cdot n} \\
+                         &= e^{-\displaystyle\frac{1}{k}k \lceil \ln n \rceil} \\
+                         &\leq \displaystyle\frac{1}{n} n \\
+                         &= 1 \\
+        \end{align*}
+    \end{proof}
+\end{theorem}
+
+\begin{example}[Minimum vertex cover]
+    \textbf{Input:} An undirected graph $G = \left(V, E\right)$ \\
+    \textbf{Objective:} To find an undirected sub set $S^* \subset V$ which is of \textbf{minimal}
+    size, of nodes that contain all the edges of the graph: \[
+        \forall \left(x, y\right) \in E,\ x \in S^* \lor y \in S^*
+    \]
+    Also NP hard. Shocker.
+\end{example}
+
+\begin{example}[Maximum independent set]
+    \textbf{Input:} An undirected graph $G = \left(V, E\right)$ \\
+    \textbf{Objective:} To find an sub set $I^* \subset V$ which is of \textbf{minimal}
+    size, of nodes with no edges between them: \[
+        \forall x \ne y \in V,\ \left(x, y\right) \notin E
+    \]
+
+    \begin{theorem}[]
+        $S \subset V$ is a covering of nodes \textbf{if and only if} $V \setminus S$ is an
+        independent set.
+
+        \begin{proof}[Proof ]
+            $S$ is a covering of nodes $\Leftrightarrow\ \forall \left(a, b\right) \in E,\ a \in S \lor b \in S
+            \Leftrightarrow \forall u, v \notin S\ \left(u, v\right) \notin E \Leftrightarrow\
+            \forall u \ne v \in V \setminus S\ \left(u, v\right) \notin E \Leftrightarrow V \setminus S$
+            is an independent set
+        \end{proof}
+    \end{theorem}
+
+    \begin{proof}[Solution - Greedy algorithm]
+        A sub case of the problem of minimal set cover, where the elements are the edges,
+        and the sets are the nodes. The analysis of minimal set cover ensures us
+        an approximation of $\lceil \ln |E| \rceil$. We want something better.
+
+    \end{proof}
+
+    \begin{proof}[Solution]
+
+        \begin{enumerate}
+            \item \textbf{Initialisation:} $S = \emptyset \land X = E$
+            \item \textbf{Iteration:} Let there be $\left(a, b\right) \in X$, we
+                will add the two nodes to the covering $S = S \cup \left\{a, b\right\}$,
+                we wil then remove the edges that touch either $a$ or $b$ from $X$.
+            \item \textbf{Termination:} When all the edges are covered: $X = \emptyset$
+        \end{enumerate}
+
+        \begin{theorem}[]
+            This algorithm is a 2-approximation of the node collection problem.
+            \begin{proof}[Proof ]
+                Let us assume that the algorithm runs $t$ iterations. Let there be
+                $e_i = \left(a_i, b_i\right)$, the edge that is not contained which
+                was chosen in the $i$th iteration of the algorithm. Let us assume that $e_i$
+                shares the node with the edge $e_{i'}$ which was chosen in the iteration
+                $i'$, so according to the algorithm, since we deleted all the edges
+                which touch the nodes $e_{i'}$, it is not possible that we have chosen $e_i$
+            \end{proof}
+        \end{theorem}
+        Reminder: A matching is a collection of all the  edges such that each node appears once.
+        \begin{theorem}[Lemma]
+            If the graph contains a matching of $t$ edges, then every collection of nodes in the graph
+            contains at least $t$ nodes.
+
+            \begin{proof}[Proof ]
+                Let there be $\left(a_1, b_1\right), \dots, \left(a_t, b_t\right) = \left(e_1, \dots, e_t\right)$
+                a matching of size $t$ in the graph, we will look at the covering
+                $S$. For all $e_i$ there must be a node in $e_i$ which is in $S$
+                since the edges in a matching \textbf{must} be of disjoint nodes.
+                Therefore $S$ contains at least $t$ nodes. From here since the edges
+                $e_1, \dots, e_t$ are a matching, the size of $|S| = 2t$,
+                and $|S^*| \geq t$ from the lemma.
+
+            \end{proof}
+        \end{theorem}
+
+    \end{proof}
+
+\end{example}
+
+
+\end{document}
