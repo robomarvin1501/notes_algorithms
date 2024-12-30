@@ -1,0 +1,199 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 16}
+\author{Gidon Rosalki}
+\date{2024-12-22}
+
+
+\begin{document}
+\maketitle
+\section{Vertex Cover}\label{sec:Vertex Cover} % (fold)
+\textbf{Input:} An undirected $G = \left(V, E\right)$, and a weight function $w: V \to \R^+$
+\textbf{Output:} A subset $S^* \subset V$ that contains all the edges of the graph,
+with a minimal weight for the subset: \[
+    w \left(S^*\right) = \displaystyle\sum_{x \in S^*}^{}w \left(x\right)
+\]
+
+What is the relative approximation between this problem, and the algorithm from the unweighted
+version? Unconstrained. For example, on a graph with two nodes, one of weight $\varepsilon$,
+and one of weight $1$, the above algorithm will choose both nodes, when the
+optimal solution is just the node $\varepsilon$.
+
+\subsubsection{Strategy to create an approximate solution through linear programming}\label{sec:Strategy to create an approximate solution through linear programming} % (fold)
+\begin{enumerate}
+    \item We will formalise the problem as a linear programming problem, with integer
+        requirements (ILP)
+    \item We will remove the requirements of integer on the variables and switch
+        them to linear. We have got a problem of linear programming, which we can
+        solve in polynomial time.
+    \item We will find the optimal solution to the problem from 2
+    \item We will build a correct approximate solution to the problem through
+        the partial solution that we found in step 3.
+\end{enumerate}
+
+% subsubsection Strategy to create an approximate solution through linear programming (end)
+ILP:
+\begin{itemize}
+    \item For every node $v \in V$ we will define a variable \[
+            x \left(v\right) = \begin{cases}
+                1, &\text{ if }v \in S\\
+                0, &\text{ if }v \notin S\\
+            \end{cases}
+        \]
+    \item We will check that every edge $e = \left(u, v\right) \in E$
+        is contained within the requirement: \[
+            x \left(u\right) + x \left(v\right) \geq 1
+        \]
+    \item We want to minimise the weight of the chosen solution: \[
+            w \left(S\right) = \displaystyle\sum_{v \in S}^{}w \left(v\right) = \displaystyle\sum_{v \in V}^{}x \left(v\right) \cdot w \left(v\right)
+        \]
+\end{itemize}
+Let us formally represent the requirements for the ILP: \begin{align*}
+    \displaystyle\min_{v \in V : x \left(u\right) + x \left(v\right) \geq 1 \land x \left(v\right) \in \left\{0, 1\right\}} \left\{x \left(v\right) \cdot w \left(v\right)\right\}
+\end{align*}
+Note this is not the standard form, since we are not maximising, but rather minimising.
+
+Remove the integer requirements: \begin{align*}
+    \displaystyle\min_{v \in V : x \left(u\right) + x \left(v\right) \geq 1 \land 0 \leq x \left(v\right) \leq 1} \left\{x \left(v\right) \cdot w \left(v\right)\right\}
+\end{align*}
+
+Find optimal solution to step 2: \\
+The ellipsoid algorithm find the optimal solution (if there is one)
+in polynomial time.
+
+\begin{theorem}[]
+    There always exists an optimal solution.
+    \begin{proof}[Proof ]
+        There are a finite number of nodes
+    \end{proof}
+\end{theorem}
+
+\subsubsection{Connection between the optimal solution to LP an dILP}\label{sec:Connection between the optimal solution to LP an dILP} % (fold)
+Let $x^*_{LP}$ be the optimal solution to the linear programming problem, and
+$x^*_{ILP}$ be the optimal solution to the integer linear programming problem. So \[
+    \displaystyle\sum_{v \in V}^{}x^*_{LP} \left(v\right) \cdot w \left(v\right) \leq \displaystyle\sum_{v \in V}^{}x^*_{ILP} \left(v\right) \cdot w \left(v\right)
+\]
+
+        Let there be $S_{ILP}$ the set of correct solutions to the ILP problem,
+        and $S_{LP}$ the set of correct solutions to the LP problem. We shall note
+        that for every integer solution it is also a solution to $LP$, and therefore $S_{ILP} \subset S_{LP}$.
+        From here: \begin{align*}
+            w \left(x^*_{LP}\right) &= \displaystyle\sum_{v \in V}^{}x^*_{LP} \left(v\right) \cdot w \left(v\right)\\
+                                    &= \displaystyle\min_{x \in S_{LP}} \left\{\displaystyle\sum_{v \in V}^{}x \left(v\right) \cdot w \left(v\right)\right\}  \\
+                                    &\leq \displaystyle\min_{x \in S_{ILP}} \left\{\displaystyle\sum_{v \in V}^{}x \left(v\right) \cdot w \left(v\right)\right\}  \\
+                                    &= \displaystyle\sum_{v \in V}^{}x^*_{ILP} \left(v\right) \cdot w \left(v\right)\\
+                                    &= w \left(x^*_{ILP}\right) \\
+        \end{align*}
+% subsubsection Connection between the optimal solution to LP an dILP (end)
+
+\subsubsection{We will build an approximate solution from the partial solution in step 3}\label{sec:We will build an approximate solution from the partial solution in step 3} % (fold)
+Let there be $x^*_{LP}$ the optimal solution to the linear programming problem.
+For all $v \in V$ we will define \[
+    x \left(v\right) = \begin{cases}
+        1, &\text{ if }x^*_{LP} \geq \displaystyle\frac{1}{2}\\
+        0, &\text{ if }x^*_{LP} < \displaystyle\frac{1}{2}\\
+    \end{cases}
+\]
+\begin{theorem}[Lemma]
+    The rounded solution is a correct solution to the problem.
+    \begin{proof}[Proof ]
+        Let there be $\left(u, v\right) \in E$ an edge in the graph. Since $X^*_{LP}$ is
+        a correct solution $x^*_{LP}\left(u\right) + x^*_{LP} \left(v\right) \geq 1$,
+        from here $x^*_{LP} \left(u\right) \geq \displaystyle\frac{1}{2} \lor x^*_{LP} \left(v\right) \geq \displaystyle\frac{1}{2}$.
+        This implies that $x \left(u\right) = 1 \lor x \left(v\right) = 1$. Therefore
+        $\left(u, v\right)$ is covered, and $x$ must be a covering.
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[]
+    The algorithm is a $2$-approximation algorithm to the weighted vertex cover problem.
+
+    \begin{proof}[Proof ]
+        Let there be $x^*_{LP}$ the optimal partial solution, and $x$ the rounded solution.
+        Let $v \in V$, if $x^*_{LP} \left(v\right) < \displaystyle\frac{1}{2}$ then
+        $x \left(v\right) = 0 \leq x^*_{LP} \left(v\right) \leq 2 x^*_{LP} \left(v\right)$.
+        If $x^*_{LP} \left(v\right) \geq \displaystyle\frac{1}{2}$ then $x \left(v\right) = 1 \leq 2 x^*_{LP} \left(v\right)$,
+        and therefore, for all $v \in V$, $x \left(v\right) \leq 2 x^*_{LP} \left(v\right)$. \\
+        \begin{align*}
+            \displaystyle\sum_{v \in V}^{}x \left(v\right) \cdot w \left(v\right) &\leq \displaystyle\sum_{v \in V}^{}2 x^*_{LP} \left(v\right) \cdot w \left(v\right)\\
+                                                                                  &= 2 \displaystyle\sum_{v \in V}^{}x^*_{LP} \left(v\right) \cdot w \left(v\right)\\
+                                                                                  &\leq 2 \displaystyle\sum_{v \in V}^{}x^*_{LP} \left(v\right) \cdot w \left(v\right)\\
+                                                                                  &= 2 w \left(S^*\right)
+        \end{align*}
+    \end{proof}
+\end{theorem}
+% subsubsection We will build an approximate solution from the partial solution in step 3 (end)
+% section Vertex Cover (end)
+
+\section{Flow}\label{sec:Flow} % (fold)
+\subsubsection{Informal network flow}\label{sec:Informal network flow} % (fold)
+\textbf{Input:} A directed graph, the amounts that each edge can have pass through it, the origin
+node $s$, and destination node $t$
+% subsubsection Informal network flow (end)
+
+Legal flow: \begin{enumerate}
+    \item Conservation of flow: What enters is what leaves
+    \item Capacity limit: What flows on an edge is not more than its capacity
+\end{enumerate}
+
+Flux: The amount of flow that leaves the origin node $s$. \\
+Objective: Find the flow with the maximised flux. \\
+% section Flow (end)
+
+\subsubsection{Formal network flow}\label{sec:Formal network flow} % (fold)
+\begin{definition}[Network flow]
+    $N = \left(V, E, c, s, t\right)$ where \begin{itemize}
+        \item $G = \left(V, E\right)$ the directed graph
+        \item $c: E \to \R^+$, the capacity function on the edges
+        \item $s \in V$, the origin node
+        \item $t \in V$, the destination node
+    \end{itemize}
+\end{definition}
+A correct flow in a flow network $N$ is the function $f: E \to \R^+$ that satisfies:
+\begin{itemize}
+    \item Capacity limit: $\forall e \in E\ 0 \leq f \left(e\right) \leq c \left(e\right)$
+    \item Conservation of flow: $\forall v \in V \setminus \left\{s, t\right\}\ \displaystyle\sum_{\left(u, v\right) \in E}^{}f \left(u, v\right) = \displaystyle\sum_{\left(v, u\right) \in E}^{}f \left(v, u\right)$
+\end{itemize}
+
+The flux for a given flow $f$, which is written $|f|$ is the amount of flow that
+leaves the end node $t$: \[
+    \displaystyle\sum_{x \in V \land \left(s, x\right) \in E}^{} f \left(s, x\right)
+\]
+The objective: Given a network flow $N$, find the flow with the maximised flux. We
+may solve this problem in polynomial time using Linear Programming. The Ford-Fulkerson
+algorithm solves this problem in \textbf{less time}, and ensures that integer flow
+in the case that there are integer capacities on the edges. \\
+There is always a feasible solution to the problem, since the flow can be zero. \\
+If we look at two correct flows $f, g$, then $q = \displaystyle\frac{f + g}{2}$ is also
+a correct flow. Since the set is closed, and convex, and there exists a feasible
+solution, then there is an optimal solution.
+% subsubsection Formal network flow (end)
+\end{document}

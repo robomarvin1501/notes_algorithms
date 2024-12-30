@@ -157,7 +157,7 @@
             \item \textbf{Initialisation:} $S = \emptyset \land X = E$
             \item \textbf{Iteration:} Let there be $\left(a, b\right) \in X$, we
                 will add the two nodes to the covering $S = S \cup \left\{a, b\right\}$,
-                we wil then remove the edges that touch either $a$ or $b$ from $X$.
+                we will then remove the edges that touch either $a$ or $b$ from $X$.
             \item \textbf{Termination:} When all the edges are covered: $X = \emptyset$
         \end{enumerate}
 
@@ -188,6 +188,7 @@
 
             \end{proof}
         \end{theorem}
+        CONTINUED IN 15
 
     \end{proof}
 
