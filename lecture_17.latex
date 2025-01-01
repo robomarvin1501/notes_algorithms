@@ -1,0 +1,159 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 17}
+\author{Gidon Rosalki}
+\date{2024-12-30}
+
+
+\begin{document}
+\maketitle
+\section{Flow}\label{sec:Flow} % (fold)
+\begin{definition}[Network flow]
+    $N = \left(V, E, c, s, t\right)$ where \begin{itemize}
+        \item $G = \left(V, E\right)$ the directed graph
+        \item $c: E \to \R^+$, the capacity function on the edges
+        \item $s \in V$, the origin node
+        \item $t \in V$, the destination node
+    \end{itemize}
+\end{definition}
+A correct flow in a flow network $N$ is the function $f: E \to \R^+$ that satisfies:
+\begin{itemize}
+    \item Capacity limit: $\forall e \in E\ 0 \leq f \left(e\right) \leq c \left(e\right)$
+    \item Conservation of flow: $\forall v \in V \setminus \left\{s, t\right\}\ \displaystyle\sum_{\left(u, v\right) \in E}^{}f \left(u, v\right) = \displaystyle\sum_{\left(v, u\right) \in E}^{}f \left(v, u\right)$
+\end{itemize}
+
+The flux for a given flow $f$, which is written $|f|$ is the amount of flow that
+leaves the end node $t$: \[
+    \displaystyle\sum_{x \in V \land \left(s, x\right) \in E}^{} f \left(s, x\right)
+\]
+
+The objective: Given a network flow $N$, find the flow with the maximised flux. We
+may solve this problem in polynomial time using Linear Programming. The Ford-Fulkerson
+algorithm solves this problem in \textbf{less time}, and ensures integer flow
+in the case that there are integer capacities on the edges. \\
+There is always a feasible solution to the problem, since the flow can be zero. \\
+If we look at two correct flows $f, g$, then $q = \displaystyle\frac{f + g}{2}$ is also
+a correct flow. Since the set is closed, and convex, and there exists a feasible
+solution, then there is an optimal solution.
+
+\begin{definition}[Sum of flow]
+    Given a correct flow $f$ and another correct flow $g$, the \textbf{flow sum} is defined as \[
+        f + g: E \to \R^+
+    \] which is a function where for every edge $e \in E$ it is defined \[
+        \left(f + g\right) \left(e\right) = f \left(e\right) + g \left(e\right)
+    \]
+\end{definition}
+Is $f + g$ a correct flow? No. Conservation of flow \textbf{is} preserved, but the
+capacity limit is \textbf{not necessarily} preserved.
+
+\subsubsection{Algorithm - first attempt}\label{sec:Algorithm - first attempt} % (fold)
+\textbf{Input:} A flow network $N = \left(V, E, c, s, t\right)$ \\
+\begin{enumerate}
+    \item \textbf{Initialisation:} $c' = c,\ f = 0$
+    \item We will define $E_{c'} = \left\{e \in E : c' \left(e\right) > 0\right\}$ and $G_{c;} = \left(V, E_{c'}\right)$
+    \item While there exists a directed path $p = \left(x_0 = s,\ x_1\right), \left(x_1, x_2\right), \dots, \left(x_{k - 1}, x_k = t\right)$
+        between $s$ and $t$ in $G_{c'}$: \begin{enumerate}
+            \item Let $c_p = \displaystyle\min_{e \in p} \left\{c' \left(e\right)\right\} $
+            \item We will define \[
+                    f_p \left(e\right) = \begin{cases}
+                        0, &\text{ if }e \notin p\\
+                        0, &\text{ if }e \in p\\
+                    \end{cases}
+                \]
+            \item We update $f = f + f_p$
+            \item We update $c' \left(e\right) = c \left(e\right) - f \left(e\right)$ for
+                every $e \in E$
+        \end{enumerate}
+\end{enumerate}
+This is a nice algorithm, but it doesn't work. You can find an example in the lesson.
+% subsubsection Algorithm - first attempt (end)
+
+Assumptions that we make to make life easier: \begin{enumerate}
+    \item There are no edges that enter the origin, or leave the exit
+    \item There are no cycles
+    \item The capacities are integers.
+\end{enumerate}
+The third assumption will be removed in the future. The first two can be made
+without loss of generality.
+
+\begin{theorem}[Lemma]
+    Let $N$ be a network flow, then there exists an optimal flow $f$ in the network
+    with the following property. \\
+    There does not exist 2 nodes $x, y$ such that the following 3 properties are
+    all true at once: \begin{enumerate}
+        \item $\left(x, y\right) \in E \land \left(y, x\right) \in E$
+        \item $f \left(x, y\right) > 0$
+        \item $f \left(y, x\right) > 0$
+    \end{enumerate}
+
+    \begin{proof}[Proof ]
+        Let there be $N$ a network, and $s$ an optimal flow in said network, which does
+        not uphold the requirement. We will define an algorithm which returns a
+        flow with the same flux that does uphold the requirement: \\
+
+        Algorithm: While there exist nodes $x, y$ that enable the requirement, we will
+        define $\delta = \displaystyle\min_{} \left\{f \left(x, y\right), f \left(y, x\right)\right\} $.
+        We will then define a flow $f'$ such that \[
+            f' \left(a, b\right) = \begin{cases}
+                f \left(a, b\right), &\text{ if } \left(a, b\right) \ne \left(x, y\right) \land \left(a, b\right) \ne \left(y, x\right)\\
+                f \left(a, b\right) - \delta, &\text{otherwise}
+            \end{cases}
+        \]
+        We want to show: \begin{enumerate}
+            \item Flux is maintained
+            \item The flow is legal
+            \item At the end of the algorithm $f$ enables the requirements of the lemma.
+        \end{enumerate}
+
+        \begin{enumerate}
+            \item Can it be that we changed the flow that leaves $s$? No. Since
+                there are no edges that enter $s$ (by the assumption) $s \ne x, y$
+            \item Capacity limit: If $\left(a, b\right) \ne \left(x, y\right) \land \left(a, b\right) \ne \left(y, x\right)$,
+                then since $s$ is correct, $f' \left(a, b\right) - f \left(a, b\right) < c \left(a, b\right)$.
+                IF $\left(a, b\right) = \left(x, y\right)$ then $f' \left(a, b\right) = f' \left(x, y\right) = f \left(x, y\right) - \displaystyle\min_{} \left\{f \left(x, y\right), f \left(y, x\right)\right\}
+                \geq f \left(x, y\right) - f \left(x, y\right) = 0$.
+                On the other hand $f' \left(a, b\right) = f' \left(x, y\right) < f \left(x, y\right) \leq c \left(x, y\right) = c \left(a, b\right)$ \\
+                Conservation of flow: We will look at $z \ne \left(x, y\right)$ where $z \in V$. Every iteration will
+                not change the entering flow or leaving flow from $z$ since if $z$
+                enables the rule of conserving flow in $f$ then $z$ will enable it $f'$.
+                We will look at $z = y \lor z = x$. The flow that exits $z$ is smaller tahn
+                $\delta$, and therefore so too the flow that enters $z$, and so exists the rule of conservation
+                of flow in $f$, and so it is also true in $f'$. So we have shown that $f'$ is correct.
+            \item Since if there is $x, y$ that enable the requirements, then we will
+                ensure that they do not fail the requirement, then when the algorithm finishes,
+                there will not be an $x, y$ that hold the requirement.
+        \end{enumerate}
+
+    \end{proof}
+\end{theorem}
+% section Flow (end)
+
+\end{document}

@@ -1,0 +1,202 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Tutorial 7 - Approximation algorithms}
+\author{Gidon Rosalki}
+\date{2024-12-19}
+
+
+\begin{document}
+\maketitle
+\begin{definition}[]
+    Let there be an optimisation problem \[
+        \displaystyle\max_{x \in X} \left\{f \left(x\right)\right\}
+    \]
+    Linear programming: $X$ - polyhedron, $f \left(x\right) = C^Tx$ - linear function. \\
+\end{definition}
+
+For example - MST: $X$ - the collection of all the spreading trees of the graph, $f \left(x\right)$ -
+the weight of the spanning tree. \\
+
+\begin{definition}[C-approximation]
+    We will say that an algorithm is a $C$-approximation of a \textbf{maximisation}
+    problem for $C \geq 1$. We will write that the input is $X$, and the
+    optimal solution is $X^*$. So the algorithm is a $C$-approximation if $f \left(x\right) \geq \displaystyle\frac{1}{C}f \left(X^*\right)$
+
+    Similarly, for a minimisation problem: $f \left(x\right) \leq c \cdot f \left(X^*\right)$
+\end{definition}
+
+
+\section{Max-Cut}\label{sec:Max-Cut} % (fold)
+\textbf{Input:} An undirected graph $G = \left(V, E\right)$. \\
+\textbf{Definition:} a \textbf{cut} in the graph is a splitting of $V$ into 2 sets,
+$A$ and $B$, such that $A \cap B = \emptyset \land A \cup B = V$. \\
+\textbf{Size:} The cut is of size the number of edges where one of their nodes
+are in $A$, and the other is in $B$. \\
+\textbf{Output:} A cut of maximum size.
+
+\subsubsection{Algorithm 2-approximation}\label{sec:Algorithm 2-approximation} % (fold)
+\textbf{Symbols:} $\Gamma \left(v\right) \subseteq V$ is the set of neighbours
+    of the nodes $v$.
+\begin{enumerate}
+    \item \textbf{Preprocessing:} We will number the nodes in some way $V = \left(v_1, \dots, v_n\right)$
+    \item \textbf{Initialisation:} We will initialise $B = \emptyset, A = V$
+    \item \textbf{Iteration:} We will pass over the nodes in the order $1, \dots, n$,
+        if $v_i \in A \land |\Gamma \left(v_i\right) \cap A| > |\Gamma \left(v_i\right) \cap B|$
+        then we will move $v_i$ to $B$. Similarly, if $v_i \in B \land |\Gamma \left(v_i\right) \cap B| > |\Gamma \left(v_i\right) \cap A|$
+        then we will move $v_i$ to $A$
+    \item \textbf{End:} We will repeat the iterative step until there are no more nodes
+        moved, and then return.
+\end{enumerate}
+% subsubsection Algorithm 2-approximation (end)
+
+\subsubsection{Runtime}\label{sec:Runtime} % (fold)
+\begin{theorem}[]
+    Every time we move a node from one set to the other in the iteration step,
+    we increase the size of the cut by at least 1.
+
+    \begin{proof}[Proof ]
+        Let us say that $A,B$ is the cut before we make a change, and $A', B'$ afterwards.
+        We will assume that $v \in A$. So $A' = A \setminus \left\{v\right\} \land B' = B \cup \left\{v\right\}$.
+        % TODO complete
+    \end{proof}
+\end{theorem}
+
+\begin{enumerate}
+    \item $O \left(n\right),\ n = |V|,\ m = |E|$
+    \item $O \left(n\right)$
+    \item $O \left(m + n\right)$
+    \item $O \left(m\right)$
+\end{enumerate}
+So our total runtime is $O \left(m \left(m + n\right)\right)$.
+% subsubsection Runtime (end)
+\subsubsection{Correctness}\label{sec:Correctness} % (fold)
+The solution is correct since we start with a correct solution, and every step
+make a change which does not impact the correctness of the solution.
+% subsubsection Correctness (end)
+
+Reminder: $\displaystyle\sum_{v \in V}^{}| \Gamma \left(v\right)| = 2m$. We shall
+write $|\Gamma \left(v\right)| = d \left(v\right)$.
+
+\begin{theorem}[2-approximation]
+    We will write that $t$ is the \textbf{size} of the cut that is returned by the algorithm.
+    We will write $t^*$ to be the optimal cut size. So $t \geq \displaystyle\frac{1}{2}t^*$
+
+    \begin{proof}[Proof ]
+        Let there be $A, B$, the cut that the algorithm returned. \begin{align*}
+            t &= \displaystyle\sum_{v \in A}^{}|\Gamma \left(v\right) \cap B| \\
+              &= \displaystyle\sum_{v \in B}^{}| \Gamma \left(v\right) \cap A| \\
+              &= \displaystyle\frac{1}{2} \left(\displaystyle\sum_{v \in A}^{}|\Gamma \left(v\right) \cap B| + \displaystyle\sum_{v \in B}^{}|\Gamma \left(v\right) \cap A|\right) \\
+              &= *
+        \end{align*}
+        Note that from the node $v \in A$, $|\Gamma \left(v\right) \cap B| \geq \displaystyle\frac{1}{2}|\Gamma \left(v\right)|$
+        since $d \left(v\right) = |\Gamma \left(v\right)| = | \Gamma \left(v\right) \cap A| + | \Gamma \left(v\right) \cap B|$,
+        and according to the algorithm implementation $|\Gamma \left(v\right) \cap B| \geq |\Gamma \left(v\right) \cap A|$.
+        Therefore: \begin{align*}
+            * &\geq \displaystyle\frac{1}{2} \left(\displaystyle\sum_{v \in A}^{}\displaystyle\frac{1}{2}d \left(v\right) + \displaystyle\sum_{v \in B}^{} \displaystyle\frac{1}{2} d \left(v\right)\right) \\
+              &= \displaystyle\frac{1}{4} \displaystyle\sum_{v \in V}^{} d \left(v\right) \\
+              &= \displaystyle\frac{2m}{4} \\
+              &= \displaystyle\frac{1}{2}m \\
+              &\geq \displaystyle\frac{1}{2}t^*
+        \end{align*}
+        Since the size of the cut cannot rise above the number of edges in the graph.
+    \end{proof}
+\end{theorem}
+
+The best known approximation: Goemans - Williamson, where $\displaystyle\frac{1}{C}=0.87\dots$,
+and finding a better approximation is NP-hard
+% section Max-Cut (end)
+
+
+\section{Travelling salesman problem - TSP}\label{sec:Travelling salesman problem - TSP} % (fold)
+\textbf{Input:} A complete undirected graph $G = \left(V, E\right)$, and a weight function $\sigma: E \to \R$. \\
+\begin{definition}[Hamiltonian cycle]
+    A cycle that passes through all the nodes of the graph at most once.
+\end{definition}
+\textbf{Output:} A Hamiltonian cycle of minimum weight. \\
+\textbf{Assumption:} The triangle inequality holds: $\forall v, w, y: \sigma \left(v, u\right) \leq \sigma \left(v, w\right) + \sigma \left(w, u\right)$. \\
+
+\subsubsection{Algorithm 2-approximation}\label{sec:Algorithm 2-approximation} % (fold)
+\begin{enumerate}
+    \item We find an MST - $T$.
+    \item We will choose some node $v_1$
+    \item We will run DFS on the tree from $v_1$, and
+        number the nodes according to the first time we find them in DFS.
+    \item We will return the cycle $H = \left(v_1, \dots, v_n, v_1\right)$
+\end{enumerate}
+% subsubsection Algorithm 2-approximation (end)
+
+\subsubsection{Runtime}\label{sec:Runtime} % (fold)
+\textbf{Symbols:} $n = |V|,\ m = |E|$
+\begin{enumerate}
+    \item $O \left(m \log \left(m\right)\right)$
+    \item $O \left(1\right)$
+    \item $O \left(n\right)$
+    \item $O \left(1\right)$
+\end{enumerate}
+So in total, $O \left(m \log \left(m\right)\right)$
+% subsubsection Runtime (end)
+
+\begin{theorem}[2-approximation]
+    Let $W$ be the weird of the Hamiltonian cycle that the algorithm returns,
+    and $W^*$ the optimal weight. So $W \leq 2 \cdot W^*$
+
+    \begin{proof}[Proof ]
+        Note that if we remove an edge from the Hamiltonian cycle, then we get
+        a spanning tree. \\
+        Let us write $H^*$ to be some optimal cycle, and $T^*$ to be the spanning
+        tree that we get by removing some edge from $H^*$. We shall note that \[
+            \sigma \left(T\right) \leq \sigma \left(T^*\right) \leq \sigma \left(H^*\right)
+        \]
+        We want to show that $\displaystyle\frac{1}{2} \sigma \left(H\right) \leq \sigma \left(T\right)$.
+        Therefore if $\sigma \left(H\right) \leq 2 \sigma \left(T\right)$, we have finished.
+        We shall write $p$ to be the \textbf{complete walk} of DFS, which is to say we are adding the
+        node $v$ to the list $p$, both the first time we visit it, and also after
+        we have finished to visit all the of its sub trees. We shall note that
+        $\sigma \left(p\right) = 2 \sigma \left(T\right)$. Therefore
+        it is sufficient to show that $\sigma \left(H\right) \leq \sigma \left(p\right)$.
+        \begin{align*}
+            \sigma \left(H\right) &\leq \sigma \left(p\right) \\
+                                  &= 2 \sigma \left(T\right) \\
+                                  &=\leq 2 \cdot \sigma \left(T^*\right) \\
+                                  &\leq 2 \cdot \sigma \left(H^*\right) \\
+        \end{align*}
+        Indeed, $H$ is created from $p$ by removing nodes. For every node, we will leave
+        its first appearance, and remove all others. \\
+        At every remove, we remove two edges $\left\{u, v\right\}, \left\{v, w\right\}$
+        and add one edge $\left\{u, w\right\}$. From the triangle inequality, the weight of
+        the graph did not increase.
+    \end{proof}
+\end{theorem}
+
+
+% section Travelling salesman problem - TSP (end)
+
+\end{document}
