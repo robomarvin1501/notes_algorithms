@@ -1,0 +1,141 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 18}
+\author{Gidon Rosalki}
+\date{2025-01-01}
+
+
+\begin{document}
+\maketitle
+\section{Flow}\label{sec:Flow} % (fold)
+\subsubsection{Reminder}\label{sec:Reminder} % (fold)
+We are looking for a flow in a network with the maximum flux.
+\subsubsection{Algorithm - first attempt}\label{sec:Algorithm - first attempt} % (fold)
+\textbf{Input:} A flow network $N = \left(V, E, c, s, t\right)$ \\
+\begin{enumerate}
+    \item \textbf{Initialisation:} $c' = c,\ f = 0$
+    \item We will define $E_{c'} = \left\{e \in E : c' \left(e\right) > 0\right\}$ and $G_{c;} = \left(V, E_{c'}\right)$
+    \item While there exists a directed path $p = \left(x_0 = s,\ x_1\right), \left(x_1, x_2\right), \dots, \left(x_{k - 1}, x_k = t\right)$
+        between $s$ and $t$ in $G_{c'}$: \begin{enumerate}
+            \item Let $c_p = \displaystyle\min_{e \in p} \left\{c' \left(e\right)\right\} $
+            \item We will define \[
+                    f_p \left(e\right) = \begin{cases}
+                        0, &\text{ if }e \notin p\\
+                        0, &\text{ if }e \in p\\
+                    \end{cases}
+                \]
+            \item We update $f = f + f_p$
+            \item We update $c' \left(e\right) = c \left(e\right) - f \left(e\right)$ for
+                every $e \in E$
+        \end{enumerate}
+\end{enumerate}
+This is a nice algorithm, but it doesn't work. You can find an example in the lesson.
+% subsubsection Reminder (end)
+
+\subsubsection{Algorithm - solution}\label{sec:Algorithm - solution} % (fold)
+\textbf{Input:} Let there be $N = \left(V, E, c, s, t\right)$ a normal network flow.
+Its extension will be $N' = \left(V, c', s, t\right)$, where $c': V \times V \to \R^+$
+is the extended capacity function defined as follows: \[
+    c' \left(x, y\right) = \begin{cases}
+        c \left(x, y\right), &\text{ if }\left(x, y\right) \in E\\
+        0, &\text{ if }\left(x, y\right) \notin E\\
+
+    \end{cases}
+\]
+Let there be $N = \left(V, E, c, s, t\right)$ a regular network flow, and $f: E \to \R^+$
+a regular correct flow that enables the requirement that \textbf{there is no flow between
+two antiparallel edges}. The extension $f'$ of $f$ will be the function $f': V \times V \to \R$,
+defined as follows: \[
+    f' \left(x, y\right) = \begin{cases}
+        f \left(x, y\right), &\text{ if }\left(x, y\right) \in E \land f \left(x, y\right) > 0\\
+        -f \left(x, y\right), &\text{ if }\left(y, x\right) \in E \land f \left(y, x\right) > 0\\
+        0, &\text{ otherwise }
+    \end{cases}
+\]
+We will note that $f'$ is well defined thanks to this requirement. \\
+
+Let there be $N' = \left(V, c', s, t\right)$ an extended network flow. The extended flow
+$f'$ in this network is the function $f': V \times V \to \R$ such that the following
+three requirements are met: \begin{enumerate}
+    \item \textbf{Anti symmetry:} $\forall x,y \in V,\ f' \left(x, y\right) = - f' \left(y, x\right)$
+    \item \textbf{Capacity constraint:} $\forall x, y \in V,\ f' \left(x, y\right) \leq c' \left(x, y\right)$
+    \item \textbf{Conservation of mass:} $\forall x \in V,\ x \ne s, t,\ \displaystyle\sum_{y \in V}^{}f' \left(x, y\right) = 0$
+\end{enumerate}
+
+\begin{theorem}[Lemma]
+    Let $f$ be a regular flow in a regular flow network $N$, then the extension of $f$,
+    $f'$ is a correct extended flow in the extended network flow $N'$, which is the
+    extension of $N$.
+\end{theorem}
+% subsubsection Algorithm - solution (end)
+\subsubsection{Flux in an extended flow}\label{sec:Flux in an extended flow} % (fold)
+Let there be $N' = \left(V, c', s, t\right)$ an extended network flow. Let $f'$ be an
+extended flow in this network. We will define the flux of $f'$: \[
+    |f'| = \displaystyle\sum_{x \in V}^{}f' \left(s, x\right)
+\]
+
+\begin{theorem}[Lemma]
+    Let $f$ be a regular flow in a regular network flow $N$, and $f'$ be its extension in
+    the extended graph $N'$. Then $|f'| = |f|$
+\end{theorem}
+% subsubsection Flux in an extended flow (end)
+
+\subsubsection{Contraction of a network flow}\label{sec:Contraction of a network flow} % (fold)
+Let there be $N' = \left(V, c', s, t\right)$ an extended network flow. We will define
+the set of edges $E \subseteq V \times V$ as follows: \[
+    E = \left\{\left(x, y\right) \in V \times V : c' \left(x, y\right) > 0\right\}
+\]
+We will define the capacity function $c: E \to \R^+$ as follows: $c \left(x, y\right) = c' \left(x, y\right)$ for
+every $\left(x, y\right) \in E$. \\
+We will define $N = \left(V,E, c, s, t\right)$ as the contraction of $N'$.
+
+\begin{theorem}[Lemma]
+    Let $N$ be a regular network flow, $N'$ an extension of $N$, and $\overline{N}$ the contraction
+    of $N'$, then $N = \overline{N}$
+\end{theorem}
+% subsubsection Contraction of a network flow (end)
+
+\subsubsection{Contraction of flow}\label{sec:Contraction of flow} % (fold)
+Let there be $N' = \left(V, c', s, t\right)$ an extended network flow, and $f': V \times V \to \R$
+be an extended flow in this network. Let $N = \left(V, E, c, s, t\right)$ be the contraction
+of $N'$. We will define the \textbf{contraction of $f'$} as the function $f: E \to \R^+$ defined as follows
+for every $\left(x, y\right) \in E$: \[
+    f \left(x, y\right) = \displaystyle\max_{} \left\{f' \left(x, y\right), 0\right\}
+\]
+\begin{theorem}[Lemma]
+    Let there be $f'$ will be an extended flow in the extended network flow $N'$, let
+    $N$ be the contraction of $N'$, and $f$ be the contraction of $f'$. So $f$ is
+    a regular flow in the regular graph $N$ and $|f| = |f'|$
+\end{theorem}
+% subsubsection Contraction of flow (end)
+% section Flow (end)
+
+\end{document}

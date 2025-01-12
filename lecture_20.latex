@@ -1,0 +1,147 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 20}
+\author{Gidon Rosalki}
+\date{date}
+
+
+\begin{document}
+\maketitle
+\section{Network flow 4 - Ford Fulkerson}\label{sec:Network flow 4 - Ford Fulkerson} % (fold)
+\subsubsection{Algorithm Ford-Fulkerson for optimal flow in a network}\label{sec:Algorithm Ford-Fulkerson for optimal flow in a network} % (fold)
+\textbf{Input:} a Normal network flow $N = \left(V, E, c, s, t\right)$ \\
+\textbf{Output:} An optimal flow $f$ in $N$ \\
+\begin{enumerate}
+    \item \textbf{Preprocessing:} Extension: We will extend $N$ to the extended network $N'$
+    \item \textbf{Initialisation:} $f' = 0$, ($\forall x, y \in V,\ f' \left(x, y\right) = 0$)
+    \item \textbf{Iteration:} We find the extended path $P$ in the residual graph $G_{f'}$,
+        and update $f' = f' + \Delta_{f', P}$
+    \item \textbf{Stop:} When there are no remaining extended paths paths in the residual graph
+        $G_{f'}$, we stop
+    \item \textbf{Contraction:} We contract the extended flow $f'$ to a normal flow $f$,
+        and return $f$
+\end{enumerate}
+% subsubsection Algorithm Ford-Fulkerson for optimal flow in a network (end)
+
+\subsubsection{Key theorems}\label{sec:Key theorems} % (fold)
+\begin{theorem}[1]
+    We will assume that the input is a network of integer capacities. Then the algorithm stops after at
+    most \[
+        \displaystyle\sum_{x \in V \land \left(s, x\right) \in E}^{}c \left(s, x\right)
+    \]
+    iterations, and returns a flow with integer values.
+\end{theorem}
+
+\begin{theorem}[2]
+    If the FF algorithm stops, it returns an optimal flow.
+\end{theorem}
+
+\begin{theorem}[Lemma 1]
+    Let $N'$ be an extended network flow, and let $f'$ be an extended flow in this
+    network. Let $P$ be the extended path in the residual graph $F_{f'}$, then $g = f' + \Delta_{f', P}$
+    is the extended flow in the network $N'$, and additionally $|g| = |f'| + c_{f'}(P)$
+
+    \begin{proof}[Proof ]
+        We will show that $g$ is a correct extended flow:
+        \begin{enumerate}
+            \item Antisymmetry: According to the assumption $f'$ enables antisymmetry,
+                and according to the definition $\Delta_{f', P}$ enables antisymmetry.
+                We will take $x, y \in V$: \begin{align*}
+                    g \left(x, y\right) &= f' \left(x, y\right) + \Delta_{f', P} \left(x, y\right) \\
+                                        &= - \left(f' \left(y, x\right) - \Delta_{f', P} \left(y, x\right)\right) \\
+                                        &= g \left(y, x\right) \\
+                \end{align*}
+            \item Conservation of mass: We will look at 2 types of node. \begin{enumerate}
+                    \item $x \notin p$: $\Delta_{f', p} \left(x, y\right) = 0$ for every $y \in V$,
+                        and from here \begin{align*}
+                            \displaystyle\sum_{y \in V}^{}\Delta_{f', p} \left(x, y\right) = 0
+                        \end{align*}
+                    \item $x \in p$: Let there be $y$ the node that comes before $x$
+                        in $p$, and $z$ the node that comes after $x$. \begin{align*}
+                            \displaystyle\sum_{a \in V}^{}\Delta_{f', p} \left(x, a\right) &= \displaystyle\sum_{a \in V \land a \ne y \land a \ne z}^{} \Delta_{f', p} \left(x, a\right)
+                            + \Delta_{f', p} \left(x, z\right) + \Delta_{f', p} \left(x, y\right)\\
+                                                                                           &= 0 + c_{f'} \left(p\right) + \left(- \left(c_{f'} \left(p\right)\right)\right) \\
+                                                                                           &= 0
+                        \end{align*}
+                        From here \begin{align*}
+                            \displaystyle\sum_{y \in V}^{}g \left(x, y\right) &= \displaystyle\sum_{y \in V}^{} \left(f' \left(x, y\right) + \Delta_{f', p} \left(x, y\right)\right) \\
+                                                                              &= \displaystyle\sum_{y \in V}^{}f' \left(x, y\right) + \displaystyle\sum_{y \in V}^{} \Delta_{f', p} \left(x, y\right) \\
+                                                                              &= 0 + 0
+                        \end{align*}
+                        Where the first $0$ comes from $f'$ being an extended flow, and the second being due to what
+                        we've already shown.
+                \end{enumerate}
+            \item Capacity constraint: $\left(x, y\right) \notin p$: We will note that $\Delta_{f', p} \left(x, y\right) \leq 0$,
+                $g \left(x, y\right) = f' \left(x, y\right) + \Delta_{f', p} \left(x, y\right) \leq f' \left(x, y\right) \leq c; \left(x, y\right)$. \\
+                If $\left(x, y\right) \in p$: \begin{align*}
+                    \Delta_{f', p} \left(x, y\right) &= c_{f'} \left(p\right) \\
+                                                     &= mnc_{f'} \left(e\right) \\
+                                                     &\leq c_{f'} \left(x, y\right) \\
+                                                     &= c' \left(x, y\right) - f' \left(x, y\right) \\
+                    g \left(x, y\right) &= f' \left(x, y\right) +  \Delta_{f', p} \left(x, y\right) \\
+                                                     &\leq f' \left(x, y\right) + c' \left(x, y\right) - f' \left(x, y\right)
+                \end{align*}
+                so we have shown that $g$ is an extended flow. \\
+                We will show that the flux increased by $c' \left(p\right)$. Let there
+                be $y$, the node that comes after $s$ in $p$. \begin{align*}
+                    \left|g\right| &= \displaystyle\sum_{i \in V}^{}g \left(s, x\right) \\
+                                   &= \displaystyle\sum_{x \in V}^{} \left(f' \left(s, x\right) + \Delta_{f', p} \left(s, x\right)\right) \\
+                                   &= \displaystyle\sum_{x \in V}^{} f' \left(s, x\right) + \displaystyle\sum_{x \in V}^{}\Delta_{f', p} \left(s, x\right) \\
+                                   &= \left|f'\right| + \displaystyle\sum_{x \in V : x \ne y}^{}\Delta_{f', p} \left(s, x\right) + \Delta_{f', p} \left(s, y\right) \\
+                                   &= \left|f'\right| + 0 + f_{f'} \left(p\right) \\
+                \end{align*}
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[Lemma 2]
+    Under the assumption that the input to the FF algorithm is a flow with integer capacities,
+    the extended flow in the extended network, for the length of the running of the
+    algorithm is a flow with integer values.
+
+    \begin{proof}[Proof ]
+        We will prove with induction on the iterations of the algorithm, that the
+        flow is integer. \\
+        Basis: $f' = 0$ in initialisation $\implies$ the flow is integer \\
+        Iteration: We will assume that $f'$ is an integer by definition,
+        $\forall x, y \in V\ c_{f'} \left(x, y\right) = c' \left(x, y\right) = f' \left(x, y\right)$,
+        which is to say that the number is an integer according to the inductive assumption.
+        From here for the extended path $p$, $c_{f'} \left(p\right)$ is an integer, and from here $\Delta_{f', p}$
+        is a flow with integer values, and therefore $f' + \Delta_{f', p}$ is also
+        a flow in integers.
+    \end{proof}
+\end{theorem}
+
+% subsubsection Key theorems (end)
+
+% section Network flow 4 - Ford Fulkerson (end)
+
+\end{document}

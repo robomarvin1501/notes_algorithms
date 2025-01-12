@@ -40,7 +40,7 @@ different from each other, and that $|S|$ is maximal with respect to this.
     \item Preprocessing: We will sort the segments based off their finish time, in ascending order.
         We will assume from now that $f_1 \leq f_2 \leq \dots \leq f_n$
     \item Initialisation: $G = \emptyset, A = [n]$ ($G$ is the variable that holds the
-        greedy solution, and $A$jis the set of segments from which we are yet to choose)
+        greedy solution, and $A$ is the set of segments from which we are yet to choose)
     \item Iteration: At every step we will move from $A$ to $G$ the minimal index
         in $A$, and we will delete from $A$ all the segments that clash with the segment
         we just chose.

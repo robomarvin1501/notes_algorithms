@@ -1,0 +1,248 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Tutorial 8}
+\author{Gidon Rosalki}
+\date{2025-01-02}
+
+
+\begin{document}
+\maketitle
+\section{Approximation algorithms}\label{sec:Approximation algorithms} % (fold)
+\begin{definition}[Approximation]
+    Let there be an optimisation problem with input $I$, and a correct solution space
+    $X \left(I\right)$. Let there be $f: X \left(I\right) \to \R$ an optimal function,
+    $x^{*} \in X \left(I\right)$ the optimal solution, and $c \geq 1$. We will say that
+    the algorithm is a $c$-approximation for the maximisation problem if for every input
+    $I$ the algorithm returns a correct solution $x \in X \left(I\right)$ such that \[
+        \displaystyle\frac{1}{c} f \left(x^*\right) \leq f \left(x\right)
+    \]
+\end{definition}
+
+\subsubsection{3SAT (satisfiability)}\label{3SAT (satisfiability)} % (fold)
+(CNF - conjunctive normal form) \\
+Defining the problem: \\
+\begin{itemize}
+    \item \textbf{Variables:} $x \in \left\{T, F\right\}$
+    \item \textbf{Literals:} Variable $x$ or its inverse $\overline{x} \lor -x$
+    \item \textbf{Clauses 3CNF:} 3 Literals with a logical "or" between them
+    \item \textbf{Formula 3CNF:} Logical and of $m$ clauses over $n$ variables, where
+        in every clause there are 3 literals,
+        $\left(x_1 \lor x_2 \lor \overline{x_3}\right) \land \left(x_2 \lor x_7 \lor \overline{x_5}\right)$
+\end{itemize}
+Problems: \\
+\textbf{3SAT:} \\
+\textbf{Input:} Formula 3CNF \\
+\textbf{Output:} $T$ if the formula is satisfactory, and $F$ otherwise \\
+
+\textbf{MAX 3SAT:} \\
+\textbf{Input:} Formula 3CNF \\
+\textbf{Output:} A placement for $x_1, \dots, x_n$ that satisfies as many
+clauses as possible.
+
+\textbf{Assumptions:} \begin{enumerate}
+    \item Every variable appears in at least 1 clause
+    \item Every variable appears at most once in every clause
+    \item $\implies n \leq 3m$
+\end{enumerate}
+
+\begin{theorem}[Solution - Algorithm 2-approximation for MAX 3SAT]
+    This problem is NP-hard, so we must approximate.
+
+    \begin{enumerate}
+        \item We will place $X_T = \left(T, \dots, T\right)$ a true vector of length $n$,
+            and we will use $t$ to indicate the number of clauses it satisfies
+        \item We will place $X_F = \left(F, \dots, F\right)$ a true vector of length $n$,
+            and we will use $f$ to indicate the number of clauses it satisfies
+        \item We will check if $f < t$, and we will return $X_T$, and otherwise
+            $X_F$
+    \end{enumerate}
+
+    \begin{proof}[Proof Correctness and runtime]
+        Correctness: The variables are $F/T$ and are therefore correct. \\
+        Runtime: \begin{enumerate}
+            \item $O \left(n\right)$ - Building the placements
+            \item $O \left(m\right)$ - Checking the placements
+            \item $O \left(1\right)$ - returning
+            \item Total: $O \left(m\right)$
+        \end{enumerate}
+    \end{proof}
+
+    \begin{proof}[Proof Approximation]
+        We want to prove that $\displaystyle\frac{1}{2}m^* \leq \displaystyle\max_{} \left\{t, f\right\} $
+        where $m^*$ is the number of satisfied clauses in the optimal solution.
+        We know that $m^* \leq m$ since there are $m$ clauses. We
+        also know that $\displaystyle\frac{1}{2}m^* \leq \displaystyle\frac{1}{2}m \leq \displaystyle\max_{} \left\{t, f\right\} $.
+        We will prove: \[
+            m \leq \left(t + f\right) \leq 2 \displaystyle\max_{} \left\{t, f\right\}
+        \]
+        The second inequality may be proven as follows: The maximum is greater than the
+        average. \\
+        It remains to be shown: $m \leq t + f$: \\
+        $t + f$ is all the clauses plus the number of clauses that are satisfied
+        by $X_T$ and also all the clauses satisfied by $X_F$. Explanation: All the
+        clauses are satisfied by $X_F$ if there exists within an inverse, $X_T$ if there
+        does not exist within an inverse, and both of them if there both exists an
+        inverse, and if there does not. There are not more possibilities, so we have accumulated
+        all the options.
+    \end{proof}
+\end{theorem}
+% subsubsection 3SAT (satisfiability) (end)
+% section Approximation algorithms (end)
+
+\section{Probabilistic approximation algorithms}\label{sec:Probabilistic approximation algorithms} % (fold)
+\textbf{Deterministic algorithms:} There is \textbf{always} an optimal output. $p \left(\text{We return an optimal solution} \right) = 1$ \\
+\textbf{Approximation deterministic algorithms:} There is \textbf{always} an output that is a $c$-approximation. \\
+\textbf{Probabilistic algorithms:} With a probability of $\left(\geq 1 - \varepsilon\right)$ we
+will return an optimal solution, and with a probability $\leq \varepsilon$ we will fail to return
+an output. \\
+\textbf{Probabilistic approximation:} With a probability $\left(\geq 1 - e^{-k}\right)$ we
+will return an output that is $c$-approximate, and with probability $\leq e^{-k}$
+we will fail to return. \\
+For probabilistic approximation algorithms we need to prove correctness, the approximation,
+and the probability. \\
+
+\subsubsection{Probabilistic $\displaystyle\frac{8}{7}$-approximation algorithm for MAX 3SAT}
+\textbf{Input:} A formula 3CNF, $k \in \N$ \\
+\textbf{Output:} A correct placement and an $\displaystyle\frac{8}{7}$-approximation (or failure) \\
+
+\begin{theorem}[Basic algorithm]
+    \begin{enumerate}
+        \item We will take a random placement (there are $2^n$ such placements)
+        \item We will check if the placement satisfies $\geq \displaystyle\frac{7}{8}m$.
+            If so, we will return it, otherwise we will return fail.
+    \end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete algorithm]
+    We will run the basic algorithm $k \left(m + 1\right)$ times.
+    If we get a placement, we will return it and stop. Otherwise we will return
+    fail.
+
+    \begin{proof}[Proof Correctness]
+        We only return a correct placement, or failure, both of which are correct
+        results
+    \end{proof}
+
+    \begin{proof}[Proof Approximation]
+        We return a placement only if it is of a sufficient approximation
+    \end{proof}
+
+    \begin{proof}[Proof Runtime]
+        \begin{enumerate}
+            \item Basic algorithm: $O \left(m\right)$
+            \item Number of times $O \left(k \left(m + 1\right)\right)$
+            \item Total: $O \left(k m^2\right)$
+        \end{enumerate}
+    \end{proof}
+
+\end{theorem}
+
+\begin{theorem}[Probability]
+    The chance of the algorithm finding a placement is $\geq 1 - e^{-k}$.
+    The probability of returning fail is $\leq e^{-k}$
+
+    \begin{proof}[Proof ]
+        Let $\Omega$ be all the correct placements. $|\Omega| = 2^n$. We will
+        also define a random variable $X: \Omega \to \N$ which is how many
+        clauses $\omega \in \Omega$ satisfies. We will also define $Y: \Omega \to \N$
+        another random variable, which counts how many clauses we did \textbf{not} satisfy.
+        Thus $X + Y = m$, since every clause is either satisfied or not.
+
+        The proof process is as follows: \begin{enumerate}
+            \item $\E \left[Y\right]$
+            \item $\p \left(\text{Failure of the base algorithm} \right) \leq \_\_\_$
+            \item We will use the probability of the base algorithm to limit
+                the probability of the general.
+        \end{enumerate}
+
+        \begin{enumerate}
+            \item \begin{align*}
+                    \E \left[X + Y\right] &= \E \left[X\right] + \E \left[Y\right] \\
+                    \E \left[X + Y\right] &= \E \left[m\right] = m \\
+                    \implies \E \left[Y\right] &= m - \E \left[X\right] \\
+                    \E \left[X\right] &= \E \left[\displaystyle\sum_{i = 1}^{m}X_i\right] \\
+                                      &= \displaystyle\sum_{i = 1}^{m} \left[X_i\right] \\
+                    \E \left[X_i\right] &= \p \left(X_i = 1\right) \\
+                                        &= 1 - \p \left(X_i = 0\right) \\
+                    (*) &= 1 - \displaystyle\frac{1}{8} \\
+                                        &= \displaystyle\frac{7}{8} \\
+                    \implies \displaystyle\sum_{i = 1}^{m} \left[X_i\right] &= m \cdot \displaystyle\frac{7}{8} \\
+                    \implies \E \left[Y\right] &= \displaystyle\frac{1}{8}m \\
+                \end{align*}
+                $(*)$ is calculated through finding the probability that a random placement is
+                not satisfied, and one can just take some $\left(x_1 \lor x_2 \lor x_3\right)$ (or put in inverses)
+                and find the probability it is satisfied.
+            \item \textbf{Markov inequality:} Let there be $Y$ a finite non negative random variable,
+                and $a > 0$, so \[
+                    \p \left(Y \geq a \E \left[Y\right]\right) \leq \displaystyle\frac{1}{a} \lor \p \left(Y \geq a\right) \leq \displaystyle\frac{\E \left[Y\right]}{a}
+                \]
+                \begin{align*}
+                    \p \left(\text{The base algorithm fails} \right) &= \p \left(\text{We were not $\displaystyle\frac{8}{7}$-approximate} \right) \\
+                                                                      &= \p \left(X < \displaystyle\frac{7}{8}m\right) \\
+                                                                      &= \p \left(Y > \displaystyle\frac{1}{8}m\right) \\
+                    (*) &= \p \left(Y \geq \displaystyle\frac{1}{8}m + \displaystyle\frac{1}{8}\right)
+                        &= \p \left(Y \geq \displaystyle\frac{1}{8}m \left(1 + \displaystyle\frac{1}{m}\right)\right)
+                        &\stackrel{Markov}{\leq} \displaystyle\frac{1}{1 + \displaystyle\frac{1}{m}} \\
+                        &= \displaystyle\frac{m}{m + 1} \\
+                \end{align*}
+                We prove $(*)$ through the helper theorem below.
+                So we have proven that $\p \left(\text{Failure of the base} \right) \leq \displaystyle\frac{m}{m + 1}$.
+                Additionally \begin{align*}
+                    \p \left(\text{The general algorithm fails} \right) &= \p \left(\text{The base fails } k \left(m + 1\right)\text{ times} \right) \\
+                                                                        &= \p \left(\text{the base fails} \right)^{k \left(m + 1\right)} \\
+                                                                        &\leq \left(\displaystyle\frac{m + 1 - 1}{m + 1}\right)^{k \left(m + 1\right)} \\
+                                                                        &= \left(\left(1 - \displaystyle\frac{1}{m + 1}\right)^{m + 1}\right)^k \\
+                                                                        &< \left(e^{-1}\right)^k \\
+                                                                        &= e^{-k} \\
+                    \p \left(\text{Success} \right) &= 1 - \p \left(\text{Failure} \right) \\
+                                                    &> 1 - e^{-k} \\
+                \end{align*}
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[Helper]
+    Let there be $m, c, Y \in \N$. It is true that \[
+        Y > \displaystyle\frac{1}{c}m \Leftrightarrow Y \geq \displaystyle\frac{1}{c}m + \displaystyle\frac{1}{c}
+    \]
+    \begin{proof}[Proof ]
+        \begin{align*}
+            Y > \displaystyle\frac{1}{c}m &\Leftrightarrow Y \geq \displaystyle\frac{1}{c}m + \displaystyle\frac{1}{c} \\
+                                          &\Leftrightarrow c \cdot Y > m \\
+                                          &\Leftrightarrow cY \geq m + 1 \\
+                                          \Leftrightarrow Y \geq \displaystyle\frac{1}{c}m + \displaystyle\frac{1}{c} \\
+        \end{align*}
+    \end{proof}
+\end{theorem}
+% subsubsection Probabilistic $\displaystyle\frac{8}{7}$-approximation algorithm for MAX 3SAT (end)
+% section Probabilistic approximation algorithms (end)
+
+\end{document}

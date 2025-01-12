@@ -1,0 +1,157 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+
+\title{Lecture 21}
+\author{Gidon Rosalki}
+\date{2025-01-12}
+
+
+\begin{document}
+\maketitle
+\section{FF algorithm and finding optimal flow}\label{sec:FF algorithm and finding optimal flow} % (fold)
+\textbf{Input:} a flow network $N = \left(V, E, c, s, t\right)$ \\
+\textbf{Output:} A flow $f: E \to \R^+$ with the maximum flux \\
+
+\begin{enumerate}
+    \item \textbf{Extension:} We will extend $N$ to an extended network flow $N' = \left(V, c', s, t\right)$ \\
+    \item \textbf{Initialisation:} $f' \left(x, y\right) = 0$ for every $x, y \in V$ \\
+    \item \textbf{Iteration:} If there exists an extended path $p$ in the residual graph $G_{f'} = \left(V, E_{f'}\right)$,
+        $f' = f' + \Delta_{f', p}$
+    \item \textbf{Finish:} When there are no more paths between $s$ and $t$ in $G_{f'}$
+    \item \textbf{Contraction:} Contract $f;$ to a flow $f$, and return
+\end{enumerate}
+
+\subsubsection{Cuts in a network flow}\label{sec:Cuts in a network flow} % (fold)
+\begin{definition}[Cut]
+    $\left(S, T\right)$ in an extended network flow $N' = \left(V, c', s, t\right)$ is a division
+    of the nodes of the network into two \textbf{disjoint} sets such that $V = S \cup T$,
+    such that $s \in S \land t \in T$
+\end{definition}
+
+\begin{definition}[Capacity of a cut]
+    Let there be $N' = \left(V, c', s, t\right)$ an extended network flow, and $\left(S, T\right)$ a cut in
+    this network. We wil define the capacity of the cut: \[
+        c' \left(S, T\right) = \displaystyle\sum_{x \in S,\ y \in T}^{}c' \left(x, y\right)
+    \]
+\end{definition}
+
+\begin{definition}[Flow of a cut]
+    Let there be $N'$ an extended network flow, $f'$ the extended flow in this network,
+    and $\left(S, T\right)$ a cut in this network. We will define the flow in the cut
+    as follows: \[
+        f' \left(S, T\right) = \displaystyle\sum_{x \in S,\ y \in T}^{}f' \left(x, y\right)
+    \]
+\end{definition}
+
+\begin{theorem}[Lemma]
+    Let there be $N' = \left(V, c', s, t\right)$ an extended network flow, $f': V \times V \to \R$
+    an extended flow in this network, and $\left(S, T\right) $ a cut in the network.
+    So $f' \left(S, T\right) = \left|f'\right|$
+    \begin{proof}[Proof ]
+        Let there be an extended network flow $N'$, an extended flow $f'$ in this
+        network, and $\left(S, T\right)$ a cut in $N'$. \begin{align*}
+            f' \left(S, T\right) &= \displaystyle\sum_{x \in S\, y \in T}^{} f' \left(x, y\right) \\
+                                 &= \displaystyle\sum_{x \in S}^{} \displaystyle\sum_{y \in T}^{}f' \left(x, y\right) \\
+                                 &= \displaystyle\sum_{x \in S}^{} \left(\displaystyle\sum_{a \in V}^{}f' \left(x, a\right) - \displaystyle\sum_{b \in S}^{}f' \left(x, b\right)\right) \\
+                                 &= \displaystyle\sum_{x \in S}^{} \displaystyle\sum_{a \in V}^{}f' \left(x, a\right) - \displaystyle\sum_{x \in S}^{}\displaystyle\sum_{b \in S}^{}f' \left(x, b\right) \\
+            \displaystyle\sum_{x \in S}^{} \displaystyle\sum_{a \in V}^{}f' \left(x, a\right) &= \displaystyle\sum_{x \in S}^{} \displaystyle\sum_{a \in V}^{}f' \left(x, a\right) \\
+                                                                                              &= \displaystyle\sum_{x \in S : x \ne s}^{} \displaystyle\sum_{a \in V}^{}f' \left(x, a\right)
+                                                                                              + \displaystyle\sum_{a \in V}^{}f' \left(s, a\right)\\
+                                                                                              &= 0 + \left|f'\right| \\
+            \displaystyle\sum_{x \in S}^{}\displaystyle\sum_{b \in S}^{}f' \left(x, b\right) &= \displaystyle\sum_{\left\{\left\{a, b\right\} \in \left\{\left\{c, d\right\},\ c \in S,\ a \in S\right\}\right\}}^{} \left(f' \left(a, b\right) + f' \left(b, a\right)\right) \\
+                                                                                             &= \displaystyle\sum_{}^{} 0 \\
+                                                                                             &= 0 \\
+            \displaystyle\sum_{x \in S}^{} \displaystyle\sum_{a \in V}^{}f' \left(x, a\right) - \displaystyle\sum_{x \in S}^{}\displaystyle\sum_{b \in S}^{}f' \left(x, b\right) &= \left|f'\right| - 0 \\
+                                                                                                                                                                                 &= \left|f'\right|
+        \end{align*}
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[Max-flow min-cut]
+    Let there be an extended network flow $N' = \left(V. c', s, t\right)$, $f': V \times V \to \R$ an
+    extended flow in this network, then the following 3 requirements are equivalent:
+    \begin{enumerate}
+        \item $f'$ is an optimal flow in $N'$
+        \item There are no extended paths in the residual graph $G_{f'}$
+        \item There exists a cut $\left(S, T\right)$ in the network $N'$ such that $f' \left(S, T\right) = c' \left(S, T\right)$
+    \end{enumerate}
+
+    \begin{proof}[Proof]
+        We will show $1 \implies 2 \implies 3 \implies 1$
+        \begin{itemize}
+            \item $1 \implies 2$: Let there be $f'$ a flow in the optimal flux in $N'$,
+                and we will assume the contradiction that there is an extended path
+                $p$ in $G_{f'}$. We will define $\Delta_{f', p}$ as the residual flow.
+                Let there also be $g = f' + \Delta_{f', p}$. By the lemma from last
+                lecture, \[
+                    \left|g\right| = \left|f'\right| + c_{f'} \left(p\right) > \left|f'\right|
+                \]
+                in contradiction to the optimality of $f'$
+            \item $3 \implies 1$: Let there be $g$ some extended flow. \begin{align*}
+                    \left|g\right| &= g \left(S, T\right) \\
+                                   &= \displaystyle\sum_{x \in S}^{} \displaystyle\sum_{y \in T}^{} g \left(x, y\right) \\
+                                   &\leq \displaystyle\sum_{x \in S}^{}\displaystyle\sum_{y \in T}^{}c' \left(x, y\right) \\
+                                   &= c' \left(S, T\right) \\
+                                   &= f' \left(S, T\right) \\
+                                   &= \left|f'\right|
+                \end{align*}
+            \item $2 \implies 3$: Let us define \begin{align*}
+                    S &= \left\{x \in V : \text{There exists a path in $G_{f'}$ between $s$ and $x$} \right\} \\
+                    T &= V \setminus S \\
+            \end{align*}
+            Let there be $f'$, a flow such that there is no extended path in $G_{f'}$.
+            We will note that $\left(S, T\right)$ is a cut in the graph since there
+            are no paths in $G_{f'}$ between $s$ and $t$, and therefore $s \in S, t \in T$.
+            We will show that for the cut $\left(S, T\right)$ which we defined, $f' \left(S, T\right) = c' \left(S, T\right)$.
+            Let there be $x \in S,\ y \in T$ 2 nodes. WE will show that $f' \left(x, y\right) = c' \left(x, y\right)$.
+            Let us assume the contradiction that $f' \left(x, y\right) < c' \left(x, y\right)$.
+            From here $c_{f'} \left(x, y\right) = c' \left(x, y\right) - f' \left(x, y\right) > 0$,
+            and so $\left(x, y\right) \in E_{f'}$. Therefore there exists
+            a path between $s$ and $y$. Let $p_{s, x}$ be the path between $s$
+            and $x$, which exists according to the definition of $S$. So $p_{s, y} = p_{s, x} + \left(x, y\right)$,
+            and therefore $y \in S$, in contradiction to that $y \in T$, therefore $f' \left(S, T\right) = c' \left(S, T\right)$
+    \end{itemize}
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[2]
+    If the FF algorithm  stops, it returns an optimal flow
+    \begin{proof}[Proof ]
+        According to the definition of the algorithm, if FF stops if there is no path in the extended graph $G_{f'}$,
+        and so according to the above theorem, $f'$ is optimal.
+    \end{proof}
+\end{theorem}
+% subsubsection Cuts in a network flow (end)
+
+% section FF algorithm and finding optimal flow (end)
+
+
+\end{document}

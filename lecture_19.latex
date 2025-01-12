@@ -1,0 +1,196 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 19}
+\author{Gidon Rosalki}
+\date{2025-01-05}
+
+
+\begin{document}
+\maketitle
+\section{Network flow 4 - Ford Fulkerson}\label{sec:Network flow 4 - Ford Fulkerson} % (fold)
+\subsubsection{Extensions of a network flow}\label{sec:Extensions of a network flow} % (fold)
+Let there be $N = \left(V, E, c, s, t\right)$ a normal network flow.
+Its extension will be $N' = \left(V, c', s, t\right)$, where $c': V \times V \to \R^+$
+is the extended capacity function defined as follows: \[
+    c' \left(x, y\right) = \begin{cases}
+        c \left(x, y\right), &\text{ if }\left(x, y\right) \in E\\
+        0, &\text{ if }\left(x, y\right) \notin E\\
+
+    \end{cases}
+\]
+Let there be $N = \left(V, E, c, s, t\right)$ a regular network flow, and $f: E \to \R^+$
+a regular correct flow that enables the requirement that \textbf{there is no flow between
+two antiparallel edges}. The extension $f'$ of $f$ will be the function $f': V \times V \to \R$,
+defined as follows: \[
+    f' \left(x, y\right) = \begin{cases}
+        f \left(x, y\right), &\text{ if }\left(x, y\right) \in E \land f \left(x, y\right) > 0\\
+        -f \left(x, y\right), &\text{ if }\left(y, x\right) \in E \land f \left(y, x\right) > 0\\
+        0, &\text{ otherwise }
+    \end{cases}
+\]
+We will note that $f'$ is well defined thanks to this requirement. \\
+
+Let there be $N' = \left(V, c', s, t\right)$ an extended network flow. The extended flow
+$f'$ in this network is the function $f': V \times V \to \R$ such that the following
+three requirements are met: \begin{enumerate}
+    \item \textbf{Anti symmetry:} $\forall x,y \in V,\ f' \left(x, y\right) = - f' \left(y, x\right)$
+    \item \textbf{Capacity constraint:} $\forall x, y \in V,\ f' \left(x, y\right) \leq c' \left(x, y\right)$
+    \item \textbf{Conservation of mass:} $\forall x \in V,\ x \ne s, t,\ \displaystyle\sum_{y \in V}^{}f' \left(x, y\right) = 0$
+\end{enumerate}
+
+\subsubsection{Contraction of a network flow}\label{sec:Contraction of a network flow} % (fold)
+Let there be $N' = \left(V, c', s, t\right)$ an extended network flow. We will define
+the set of edges $E \subseteq V \times V$ as follows: \[
+    E = \left\{\left(x, y\right) \in V \times V : c' \left(x, y\right) > 0\right\}
+\]
+We will define the capacity function $c: E \to \R^+$ as follows: $c \left(x, y\right) = c' \left(x, y\right)$ for
+every $\left(x, y\right) \in E$. \\
+We will define $N = \left(V,E, c, s, t\right)$ as the contraction of $N'$.
+
+\begin{theorem}[Lemma]
+    Let $N$ be a regular network flow, $N'$ an extension of $N$, and $\overline{N}$ the contraction
+    of $N'$, then $N = \overline{N}$
+\end{theorem}
+% subsubsection Extensions of a network flow (end)
+
+\subsubsection{Contraction of flow}\label{sec:Contraction of flow} % (fold)
+Let there be $N' = \left(V, c', s, t\right)$ an extended network flow, and $f': V \times V \to \R$
+be an extended flow in this network. Let $N = \left(V, E, c, s, t\right)$ be the contraction
+of $N'$. We will define the \textbf{contraction of $f'$} as the function $f: E \to \R^+$ defined as follows
+for every $\left(x, y\right) \in E$: \[
+    f \left(x, y\right) = \displaystyle\max_{} \left\{f' \left(x, y\right), 0\right\}
+\]
+\begin{theorem}[Lemma]
+    Let there be $f'$ will be an extended flow in the extended network flow $N'$, let
+    $N$ be the contraction of $N'$, and $f$ be the contraction of $f'$. So $f$ is
+    a regular flow in the regular graph $N$ and $|f| = |f'|$
+\end{theorem}
+% subsubsection Contraction of flow (end)
+
+\subsubsection{Residual capacity and residual graph}\label{sec:Residual capacity and residual graph} % (fold)
+Let $N' = \left(V, c', s, t\right)$ an extended network flow, and $f': V \times V \to \R$ the extended
+flow in this network.
+\begin{definition}[Residual capacity]
+    The \textbf{residual capacity} is the function $c_{f'}: V \times V \to \R^+$ defined as follows: \[
+        \forall x, y \in V\ c_{f;} \left(x, y\right) = c' \left(x, y\right) - f' \left(x, y\right)
+    \]
+\end{definition}
+
+\begin{definition}[Residual edges collection]
+    \[
+        \E_{f'} = \left\{\left(x, y\right) : c_{f'} \left(x, y\right) > 0\right\}
+    \]
+\end{definition}
+
+\begin{definition}[Residual graph]
+    \[
+        G_{f'} = \left(V, E_{f'}\right)
+    \]
+\end{definition}
+% subsubsection Residual capacity and residual graph (end)
+
+\subsubsection{Extended path and remaining flow}\label{sec:Extended path and remaining flow} % (fold)
+\begin{definition}[Extended path]
+    This is the simplest directed path between $s$ and $t$ in the residual graph
+\end{definition}
+
+\begin{definition}[Residual capacity]
+    Let $P$ be the extended path. The \textbf{residual capacity} of $P$ is \[
+        c_{f''} \left(P\right) = \displaystyle\min_{e \in P} \left\{c){f'} \left(e\right)\right\}
+    \]
+\end{definition}
+
+\begin{definition}[Residual flow]
+    $\Delta_{f', P}: V \times V \to \R$ defined as follows: \[
+        \Delta_{f', P} \left(x, y\right) = \begin{cases}
+            c_{f' \left(P\right)},&\text{ if } \left(x, y\right) \in P \\
+            -c_{f' \left(P\right)},&\text{ if }\left(y, x\right) \in P \\
+            0, &\text{ otherwise }
+        \end{cases}
+    \]
+\end{definition}
+% subsubsection Extended path and remaining flow (end)
+
+\subsubsection{Algorithm Ford-Fulkerson for optimal flow in a network}\label{sec:Algorithm Ford-Fulkerson for optimal flow in a network} % (fold)
+\textbf{Input:} a Normal network flow $N = \left(V, E, c, s, t\right)$ \\
+\textbf{Output:} An optimal flow $f$ in $N$ \\
+\begin{enumerate}
+    \item \textbf{Preprocessing:} Extension: We will extend $N$ to the extended network $N'$
+    \item \textbf{Initialisation:} $f' = 0$, ($\forall x, y \in V,\ f' \left(x, y\right) = 0$)
+    \item \textbf{Iteration:} We find the extended path $P$ in the residual graph $G_{f'}$,
+        and update $f' = f' + \Delta_{f', P}$
+    \item \textbf{Stop:} When there are no remaining extended paths paths in the residual graph
+        $G_{f'}$, we stop
+    \item \textbf{Contraction:} We contract the extended flow $f'$ to a normal flow $f$,
+        and return $f$
+\end{enumerate}
+% subsubsection Algorithm Ford-Fulkerson for optimal flow in a network (end)
+
+\subsubsection{Algorithm proof}\label{sec:Algorithm proof} % (fold)
+\begin{theorem}[]
+    We will assume that the input of the algorithm FF is a network with integer capacities. So
+    the algorithm stops after at most \[
+        \displaystyle\sum_{x \in V}^{}c \left(s, x\right)
+    \]
+    iterations, and returns a flow with whole values.
+\end{theorem}
+
+\begin{theorem}[]
+    If the algorithm FF stops, it returns an optimal flow
+\end{theorem}
+
+\begin{theorem}[Conclusion]
+    Under the assumption that the input to FF is a network with integers,
+    the algorithm stops and returns an optimal flow with integer values
+\end{theorem}
+
+\begin{theorem}[Lemma 1]
+    Let $N'$ be an extended network flow, and let $f'$ be an extended flow in this
+    network. Let $P$ be the extended path in the residual graph $F_{f'}$, then $g = f' + \Delta_{f', P}$
+    is the extended flow in the network $N'$, and additionally $|g| = |f'| + c_{f'}(P)$
+
+    \begin{proof}[Proof ]
+        We will show that $g$ is a correct extended flow:
+        \begin{enumerate}
+            \item Antisymmetry: According to the assumption $f'$ enables antisymmetry,
+                and according to the definition $\Delta_{f', P}$ enables antisymmetry.
+                We will take $x, y \in V$: \begin{align*}
+                    g \left(x, y\right) &= f' \left(x, y\right) + \Delta_{f', P} \left(x, y\right) \\
+                                        &= - \left(f' \left(y, x\right) - \Delta_{f', P} \left(y, x\right)\right) \\
+                                        &= g \left(y, x\right)
+                \end{align*}
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+% subsubsection Algorithm proof (end)
+% section Network flow 4 - Ford Fulkerson (end)
+
+\end{document}

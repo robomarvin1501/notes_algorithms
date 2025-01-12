@@ -38,9 +38,9 @@ The thief wants to take the exact amount, and the items can be separated (for ex
 3kg of nuts). \\
 Input: $n$ = the number of items in the shop, $W$ - the weight he can take, and $n$ is
 made up of pairs of items $(v_1, w_1), \dots, (v_n, w_n)$ such that $v_i$ is the
-$i$-th value, and $w_i$ is the weight of said value. \\
+$i$th value, and $w_i$ is the weight of said value. \\
 Output: A list of $n$ numbers $0 \leq x_1, \dots, x_n \leq 1$, where $x_i$ is the parts
-of the $i$-th item, which is to say the part of the item that we will put into the bag
+of the $i$th item, which is to say the part of the item that we will put into the bag
 such that $\displaystyle\sum_{i=1}^{n}x_i \cdot w_i \leq W$ and such that $\displaystyle\sum_{i=1}^{n}x_i \cdot v_i$
 is maximal. \\
 Example: $n=3, W = 50$. $(120, 30), (100, 20), (60, 10)$. \\
@@ -58,11 +58,11 @@ Situations:
         define $x_1 = \dots = x_n = 1$.
     \item Let us assume from now that $\displaystyle\sum_{i = 1}^{n}w_i > W$.
         \begin{enumerate}
-            \item We will calculate the values per unit of eah item, and define
+            \item We will calculate the values per unit of each item, and define
                 $r_i = \displaystyle\frac{v_i}{w_i}$.
             \item We will order the items in descending order according to the
                 unit values, so we will now assume that $r_1 \geq \dots \geq r_n \geq 0$.
-            \item There exsts an index $0 \leq t \leq n - 1$ such that $\displaystyle\sum_{i = 1}^{t}w_i \leq W$
+            \item There exists an index $0 \leq t \leq n - 1$ such that $\displaystyle\sum_{i = 1}^{t}w_i \leq W$
                 however $\displaystyle\sum_{i = 1}^{t + 1}w_i > W$. We will define
                 $x_1 = \dots = x_t$, and $x_{t + 1} = \displaystyle\frac{W - \displaystyle\sum_{i = 1}^{t}w_i}{w_{t + 1}}$,
                 and $x_{t + 2} = \dots = x_n = 0$. We will return $x_1, \dots, x_n$,
@@ -103,7 +103,7 @@ Situations:
     \begin{enumerate}
         \item Preprocessing: We will calculate the weighted unit values $r_i = \displaystyle\frac{v_i}{w_i}$,
             we will sort them in descending order according to the calculated $r$ values.
-        \item Startup: We will begin the bag as empty.
+        \item Start-up: We will begin the bag as empty.
         \item Iteration: We will pass over the items according to the order,
             and at every step we will count how many items we have passed over.
         \item End: When the bag is full, or we have finished the list, we will stop and return

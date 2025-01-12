@@ -96,7 +96,7 @@ in polynomial time.
     \end{proof}
 \end{theorem}
 
-\subsubsection{Connection between the optimal solution to LP an dILP}\label{sec:Connection between the optimal solution to LP an dILP} % (fold)
+\subsubsection{Connection between the optimal solution to LP and ILP}\label{sec:Connection between the optimal solution to LP an dILP} % (fold)
 Let $x^*_{LP}$ be the optimal solution to the linear programming problem, and
 $x^*_{ILP}$ be the optimal solution to the integer linear programming problem. So \[
     \displaystyle\sum_{v \in V}^{}x^*_{LP} \left(v\right) \cdot w \left(v\right) \leq \displaystyle\sum_{v \in V}^{}x^*_{ILP} \left(v\right) \cdot w \left(v\right)

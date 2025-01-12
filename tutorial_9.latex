@@ -1,0 +1,212 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+
+\title{Lecture 9}
+\author{Gidon Rosalki}
+\date{2025-01-09}
+
+
+\begin{document}
+\maketitle
+\section{Flow}\label{sec:Flow} % (fold)
+A network flow is $N = \left(V, E, c, s, t\right)$
+\subsubsection{Max flow}\label{sec:Max flow} % (fold)
+\textbf{Input:} A network \\
+\textbf{Output:} A correct flow with the maximum flux \\
+
+In order for a flow to be correct, it must enable the following things: \begin{enumerate}
+    \item Capacity limit: $\forall e \in E\ f \left(e\right) \leq c \left(e\right)$
+    \item Conservation of mass: $\forall v \in V \setminus \left\{s, t\right\}\ \displaystyle\sum_{\left(v, u\right) \in E}^{}f \left(v, u\right) = \displaystyle\sum_{\left(u, v\right) \in E}^{} f \left(u, v\right)$
+    \item Flux: $\left|f\right| = \displaystyle\sum_{\left(s, u\right) \in E}^{}f \left(s, u\right)$
+\end{enumerate}
+% subsubsection Max flow (end)
+
+\subsubsection{Algorithms}\label{sec:Algorithms} % (fold)
+\begin{enumerate}
+    \item Ford Fulkerson - $O \left(\left|E\right| \left|f^*\right|\right)$ (edges times optimal flux)
+    \item Edmond Kard - $O \left(\left|V\right| \left|E\right|^2\right)$
+    \item Linear programming
+\end{enumerate}
+Both of the first algorithms guarantee us that if the capacities are integer,
+then there exists $f^*$ which is an integer.
+% subsubsection Algorithms (end)
+
+\subsubsection{Reduction}\label{sec:Reduction} % (fold)
+We will translate the original problem into a network flow problem, and then from there
+we can run FF/EK, find a maximum flux, and then return the network into solution
+to the original problem, which we will return. \\
+\textbf{Tools:} $\left|f^*\right|$ optimal, correctness, presence in the integers.
+
+\begin{enumerate}
+    \item We will define from our input a network
+    \item Run EK, and get an optimal network
+    \item Translate the netwoork into a solution to the original problem
+    \item For every correct solution for the original problem, there exists a suitable correct
+        network
+    \item For every correct network (in the integers), there exists a suitable solution
+        for the original problem
+    \item There exists a conservation of values between the solutions
+\end{enumerate}
+% subsubsection Reduction (end)
+
+\subsubsection{Maximum matching}\label{sec:Maximum matching} % (fold)
+\textbf{Input:} $G = \left(L \cup R, E\right)$ a 2 sided undirected graph \\
+\textbf{Output:} $M \subseteq E$ a correct matching of maximum size
+
+Algorithm: \begin{enumerate}
+    \item We will define a network: $V' = V \cup \left\{s, t\right\},\ E = E_L \cup \overrightarrow{E} \cup E_R,\
+        c: E \to \N_0$ where: \begin{align*}
+            E_L &= \left\{\left(s, l\right) | l \in L\right\} \\
+            E_R &= \left\{\left(r, t\right) | r \in R\right\} \\
+            \overrightarrow{E} &= \left\{\left(u, v\right) | u \in L \land v \in R \land \left(u, v\right) \in E\right\}
+        \end{align*}
+    \item We will run EK, we will get a maximised network over integers
+    \item We will define and return $M = \left\{e \in \overrightarrow{E} | f \left(e\right) = 1\right\}$
+\end{enumerate}
+
+Runtime: \begin{enumerate}
+    \item Building the network: $O \left(\left|V\right|\right),\ O \left(\left|V\right| + \left|E\right|\right),\ O \left(\left|E\right|\right)$,
+        or in total $O \left(\left|V\right| + \left|E\right|\right)$
+    \item $O \left(\left|V'\right| \left|E'\right|^2\right)$
+    \item $O \left(\left|E\right|\right)$
+\end{enumerate}
+\begin{align*}
+    O \left(\left|V'\right|\left|E'\right|^2\right) &= O \left(\left(\left|V\right| + 2\right)\left(\left|E\right| + \left|V\right|^2\right)\right) \\
+                                                    &= O \left(\left|V\right| \left|E\right|^2 + \left|V\right|^3\right)
+\end{align*}
+
+\begin{theorem}[]
+    $M$ is a correct matching
+
+    \begin{proof}[Proof ]
+        \begin{itemize}
+            \item Correctness: Not (correct matching) implies not(correct flow) \\
+                    We will assume that $M$ is not a correct matching, which is to say we
+                    have chosen at least 2 edges that come from the same node $v \in L \cup R$. \begin{itemize}
+                        \item $v \in L$: There are at least 2 edges such that $f \left(\left(v, u\right)\right) = 1$
+                            where $u \in R$, and therefore we chose them (by definition of $M$) \\
+                            \begin{align*}
+                                \displaystyle\sum_{\left(v, u\right) \in \overrightarrow{E}}^{}f \left(\left(v, u\right)\right) \geq 2
+                            \end{align*}
+                            On the other hand, for $v$ only one edge enters $\left(s, v\right)$,
+                            with a capacity of $1$. Which is to say \begin{align*}
+                                \displaystyle\sum_{\left(u, v\right) \in E'}^{}f \left(u, v\right) = f \left(s, v\right) \leq 1
+                            \end{align*}
+                            Therefore, this fails the conservation of mass of $v$
+                        \item $v \in R$: There are at least 2 edges such that $f \left(\left(u, v\right)\right) = 1$
+                            where $u \in L$, and therefore we chose them (by definition of $M$) \\
+                            \begin{align*}
+                                \displaystyle\sum_{\left(u, v\right) \in \overrightarrow{E}}^{}f \left(\left(u, v\right)\right) \geq 2
+                            \end{align*}
+                            On the other hand, for $v$ only one edge exits $\left(v, t\right)$,
+                            with a capacity of $1$. Which is to say \begin{align*}
+                                \displaystyle\sum_{\left(v, u\right) \in E'}^{}f \left(v, u\right) = f \left(v, t\right) \leq 1
+                            \end{align*}
+                            Therefore, this fails the conservation of mass of $v$, and
+                            thus this is a correct matching
+                    \end{itemize}
+                \item Optimality: We will assume that $M$ is not optimal, which is to say
+                    there exists $M'$ such that $\left|M'\right| > \left|M\right|$,
+                    we will build a flow $f'$ such that $\left|f'\right| = \left|M'\right|$.
+                    We will show that $\left|M\right| = \left|f\right|$,
+                    and we will get a contradiction: \begin{align*}
+                        \left|f'\right| &= \left|M'\right| \\
+                                        &> \left|M\right| \\
+                                        &= \left|f\right|
+                    \end{align*}
+                    which is a contradiction to the optimality of EK
+        \end{itemize}
+    \end{proof}
+\end{theorem}
+
+Proving optimality:
+\begin{theorem}[]
+    \begin{align*}
+        \left|M\right| = \left|f\right|
+    \end{align*}
+
+    \begin{proof}[Proof]
+        \begin{align*}
+            \left|f\right| &= \displaystyle\sum_{\left(s, v\right) \in E_L}^{}f \left(s, v\right) \\
+            \text{Conservation of mass and correctness} &= \displaystyle\sum_{\left(u, v\right) \in \overrightarrow{E}}^{}f \left(u, v\right) \\
+                                                        &= \displaystyle\sum_{\left(u, v\right) \in \overrightarrow{E} : f \left(u, v\right) \leq 1}^{}1 \\
+                                                        &= \left|\left\{e \in \overrightarrow{E} : f \left(e\right) = 1\right\}\right| \\
+                                                        &= \left|M\right|
+        \end{align*}
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[]
+    Given $M'$ a matching there exists a correct $f'$ such that $\left|f'\right| = \left|M'\right|$
+
+    \begin{proof}[Proof ]
+        We will define $f'$
+        \begin{align*}
+            f' \left(e\right) &= \begin{cases}
+                0, &\text{ else } \\
+                1, &\text{ if } e \in M' \cup \widetilde{E_L} \cup \widetilde{E_R} \\
+                \widetilde{E_L} &= \left\{e \in \E_L : e = \left(s, l\right) \land l \in M'\right\} \\
+                \widetilde{E_R} &= \left\{e \in E_R : e = \left(r, t\right) \land r \in M'\right\}
+            \end{cases}
+        \end{align*}
+
+        \begin{itemize}
+            \item $f'$ is correct: capacity - $\forall e \in E: f' \left(e\right) \leq 1 = c \left(e\right)$ \\
+                Conservation of mass: Let there be $v \in L$: We need to prove \begin{align*}
+                    \displaystyle\sum_{\left(u, v\right)}^{}f' \left(u, v\right) &= f' \left(s, v\right) \\
+                                                                                &= \displaystyle\sum_{\left(v, u\right) \in \overrightarrow{E}}^{} f' \left(v, u\right)
+                \end{align*}
+                $f' \left(s, v\right) = 0$ and so $v \notin M'$ and therefore $\nexists e \in \overrightarrow{E}$
+                such that $f' \left(e\right) = 1$. Which is to say that the flow that exits
+                is 0. If $f' \left(s, v\right) = 0$ then $c$ is not in the matching,
+                therefore everything that exists this is zero from the definition
+                of $f'$ and the network. \\
+                $f' \left(s, v\right) = 1$: $v \in M'$, therefore exists a single
+                edge in $\overrightarrow{E}$ that is located in the matching, and touches $v$
+                (since the matching is correct). Which is to say, all the
+                edges that exit from $v$ with a flow $1$ is $1$ from the definition
+                of $f'$. The case of the exit into $t$ is the same, but symmetrical
+            \item $\left|f'\right| = \left|M'\right|$:
+                \begin{align*}
+                    \left|M'\right| &= \left|\left\{e \in \overrightarrow{E} : f' \left(e\right) = 1\right\}\right| \\
+                                    &= \displaystyle\sum_{\left(u, v\right) \in \overrightarrow{E} : f' \left(u, v\right) = 1}^{}1 \\
+                                    &= \displaystyle\sum_{\left(u, v\right) \in \overrightarrow{E}}^{}f' \left(u, v\right) \\
+                                    &= \displaystyle\sum_{v \in L}^{}f' \left(s, v\right) \\
+                                    &= \left|f'\right|
+                \end{align*}
+        \end{itemize}
+    \end{proof}
+\end{theorem}
+
+% subsubsection Maximum matching (end)
+
+% section Flow (end)
+
+\end{document}
