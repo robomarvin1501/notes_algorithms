@@ -1,0 +1,185 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+
+\title{Tutorial 10}
+\author{Gidon Rosalki}
+\date{2025-01-16}
+
+
+\begin{document}
+\maketitle
+\section{Cuts}\label{sec:Cuts} % (fold)
+
+\begin{definition}[Cut $S,T$]
+    In a flow network, a cut is $S, T \subseteq V$ such that $S \cap T = \emptyset \land V = S \cup T$.
+    We generally refer to $t \in T \land s \in S$.
+\end{definition}
+
+\begin{theorem}[Lemma]
+    For every legal cut and flow it is true that \begin{align*}
+        \left|f\right| &\leq c \left(S, T\right) \\
+        c \left(S, T\right) &= \displaystyle\sum_{\left(u, v\right) \in \left(S \times T\right) \cap E}^{} c \left(u, v\right)
+    \end{align*}
+    \begin{proof}[Proof ]
+        In class
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[Conclusion]
+    If we find a flow $f$, and cut $S, T$, such that $\left|f\right| = c \left(S, T\right)$,
+    then $f$ is maximal and $\left(S, T\right)$ has minimum capacity
+    \begin{proof}[Proof ]
+        Proof by contradiction with the lemma
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[Max-flow min-cut]
+    There exists a correct $f$ and a correct cut $S, T$ such that \[
+        \left|f\right| = c \left(S, T\right)
+    \]
+\end{theorem}
+
+\begin{theorem}[]
+    Let there be an optimal flow $f$. Then for every minimum cut in the graph, the
+    edges are saturated.
+\end{theorem}
+
+\subsection{The investors and actors problem}\label{sub:The investors and players problem} % (fold)
+\textbf{Input:} \begin{itemize}
+    \item A placement of the actors $a \in A$ of size $n$. For
+        every actors there is a salary $s_i \in \R_{\geq 0}$.
+    \item The group of investors $B = \left\{b_1, \dots, b_n\right\}$. Every investor
+        has a subset $A_i \subseteq A$ of players he wants, and if all the actors in
+        $A_i$ will be in a given film, then he will invest $d_i$
+\end{itemize}
+\textbf{Output:} Subsets $A' \subseteq A,\ B' \subseteq B$ such that: \begin{itemize}
+    \item \textbf{Correctness:} For every $b_i \in B'$ it is true that $A_i \subseteq A'$
+    \item \textbf{Maximisation:} $p \left(A', B'\right)$ is maximised, where $p \left(A', B'\right) = \displaystyle\sum_{b_i \in B'}^{}d_i - \displaystyle\sum_{a_i \in A'}^{}s_i$
+\end{itemize}
+
+\subsubsection{Algorithm}\label{sec:Algorithm} % (fold)
+We will build the network such that: \begin{align*}
+    V &= \left\{s, t\right\} \cup A \cup B \\
+    E &= E_A \cup E_B \cup E_{AB} \\
+    E_{AB} &= \left\{\left(b_i, a_j\right) | a_j \in A_i\right\} \\
+    E_B &= \left\{\left(s, b_i\right) | b_i \in B\right\} \\
+    E_A &= \left\{\left(a_j, t\right) | a_j \in A\right\} \\
+    c \left(u, v\right) &= \begin{cases}
+        d_i, &\text{ if }\left(u, v\right) \in E_B,\ v = b_i\\
+        s_j, &\text{ if }\left(u, v\right) \in E_A,\ u = a_j\\
+        \infty, &\text{ if }\left(u, v\right) \in E_{AB}\\
+    \end{cases}
+\end{align*}
+% subsubsection Algorithm (end)
+
+\begin{theorem}[]
+    The returned $A', B'$ are correct.
+    \begin{proof}[Proof ]
+        We will define a one to one, "on" matching between the cut $\left(S, T\right)$,
+        and the set $\left(A', B'\right)$. Given $S, T$, we will define $B' = S \cap B$,
+        $A' = S \cap A$. Given $A', B'$ we can define $S = A' \cup B' \cup \left\{S\right\}$,
+        and $T = V \setminus S$.
+        \begin{theorem}[]
+            Given the matching, $\left(S, T\right)$ are finite \textbf{if and only if} $A', B'$ are correct.
+            \begin{proof}[Proof ]
+                $c \left(S, T\right)$ is finite $\Leftrightarrow$ there does not exist
+                $e \in E_{AB}$ (an edge with infinite capacity) that is cut  \\
+                $\Leftrightarrow$ every edge in $E_{AB}$ is either in $T$ or in $S$ \\
+                $\Leftrightarrow$ for every $b_i \in B$ it is true that $A_i$ is located on the
+                same side of the cut \\
+                $\Leftrightarrow$ we have not separated between $b_i, A_i$
+                when they are located on one of the sides of the cut \\
+                $\Leftrightarrow$ $S \cap B,\ S \cap A$ defines the correct set.
+            \end{proof}
+        \end{theorem}
+        \begin{theorem}[]
+            The minimum cut is finite
+            \begin{proof}[Proof]
+                There exists a finite cut (for example $S = \left\{s\right\}, T = V \setminus S$), with
+                capacity $c \left(S, T\right) = \displaystyle\sum_{i = 1}^{k}d_i$.
+                The minimum cut is required to have capacity less than or equal to this (since it is minimal),
+                and is therefore finite.
+            \end{proof}
+
+        \end{theorem}
+        \begin{theorem}[Conclusion]
+            According to the previous theorem, $A', B'$ that match the minimum cut are correct
+        \end{theorem}
+    \end{proof}
+    \begin{theorem}[]
+        The returned $A', B'$ are optimal. $p \left(A', B'\right) = \displaystyle\sum_{b_i \in B'}^{}d_i - \displaystyle\sum_{a_j \in A'}^{}s_j$
+        is maximal. \begin{enumerate}
+            \item We will prove: $c \left(S, T\right) = D - p \left(A', B'\right)$ where $D$ is a constant
+            \item We will prove: $C \left(S, T\right)$ is minimal $\implies$ $A', B'$ is maximised
+        \end{enumerate}
+        \begin{proof}[Proof]
+            \begin{enumerate}
+                \item Let there be $\left(S, T\right)$, a finite cut: \begin{align*}
+                        c \left(S, T\right) &\stackrel{def}{=} \displaystyle\sum_{\left(u, v\right) \in \left(S \times T\right) \cap E}^{} c \left(u, v\right) \\
+                                            &\stackrel{\text{Finite cut} }{=}  \displaystyle\sum_{b_i \notin S}^{}c \left(S, b_i\right) + \displaystyle\sum_{a_j \in S}^{} c \left(a_j, t\right) \\
+                                            &= \displaystyle\sum_{b_i \in B}^{}c \left(s, b_i\right) - \displaystyle\sum_{b_i \in B'}^{}c \left(s, b_i\right) + \displaystyle\sum_{a_j \in A'}^{}c \left(a_j, t\right) \\
+                                            &= \displaystyle\sum_{b_i \in B}^{}d_i - \left(\displaystyle\sum_{b_i \in B'}^{}d_i - \displaystyle\sum_{a_j \in A'}^{}s_j\right) \\
+                                            &= D - p \left(A', B'\right)
+                    \end{align*}
+                \item If we assume by contradiction that $\widetilde{A}, \widetilde{B} $ are better than $A', B'$ \begin{align*}
+                        p \left(\widetilde{A} , \widetilde{B} \right) &> p \left(A', B'\right) \\
+                        -p \left(\widetilde{A} , \widetilde{B} \right) &< -p \left(A', B'\right) \\
+                        D-p \left(\widetilde{A} , \widetilde{B} \right) &< D-p \left(A', B'\right) \\
+                        c \left(\widetilde{S} , \widetilde{T} \right) < c \left(S, T\right) \\
+                \end{align*}
+                which is a contradiction of the minimality of the cut.
+
+            \end{enumerate}
+        \end{proof}
+    \end{theorem}
+\end{theorem}
+\subsubsection{RunTime}\label{sec:RunTime} % (fold)
+\begin{enumerate}
+    \item Build the network: \begin{align*}
+            \left|E\right| &= \left|E_B\right| + \left|E_A\right| + \left|E_{AB}\right| \\
+                           &= k + n + nk \\
+                           &= O \left(nk\right) \\
+            \left|V\right| &= n + k + 2 \\
+                           &= O \left(n + k\right) \\
+        \end{align*}
+    \item Finding the cut: $O \left(\left|E\right|^2 \left|V\right|\right)$
+    \item Building the sets: $O \left(\left|V\right|\right)$
+    \item Total: \begin{align*}
+            O \left(\left|E\right|^2 \left|V\right|\right) &= O \left(n^2 k^2 \left(n + k\right)\right) \\
+                                                           &= O \left(n^3 k^2 + n^2 k^3\right) \\
+    \end{align*}
+\end{enumerate}
+% subsubsection RunTime (end)
+% subsection The investors and players problem (end)
+
+% section Cuts (end)
+From here there was an example of EK (in the video), or FF (in their printed copy)
+\end{document}

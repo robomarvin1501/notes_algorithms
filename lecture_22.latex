@@ -1,0 +1,127 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+
+\title{Lecture 22}
+\author{Gidon Rosalki}
+\date{2025-01-15}
+
+
+\begin{document}
+\maketitle
+\section{Edmonds-Karp}\label{sec:Edmonds-Karp} % (fold)
+We will run FF, and every time we need to choose an extended path, we will
+choose the path with the minimum length of edges. We may find this path in time
+$O \left(\left|E\right| + \left|V\right|\right)$ through DFS/BFS.
+
+\begin{theorem}[]
+    Given an input $N = \left(V, E, c, s, t\right)$, the algorithm of EK stops after at most
+    $\left|E\right|\left|V\right|$ iterations, and therefore the overall
+    runtime is $O \left(\left|V\right| \left|E\right| \left(\left|V\right| + \left|E\right|\right)\right)$
+\end{theorem}
+
+\subsection{Definitions}\label{sub:Definitions} % (fold)
+\begin{definition}[$f_i'$]
+    We will use $f_i'$ to be the extended flow in the network after $i$ iterations of the
+    algorithm
+\end{definition}
+
+\begin{definition}[$\delta_i$]
+    For the node $x \in V$ we will use $\delta_i \left(x\right)$ to be the distance (length
+    in edges of the minimal directed path) between $s$ and $x$ in $G_{f_i'}$
+\end{definition}
+
+\begin{definition}[]
+    $\left(x, y\right)$ will be called a \textbf{critical edge} in some iteration
+    of the algorithm if it is an edge with \textbf{minimal residual capacity}
+    in the chosen extended path in this iteration.
+\end{definition}
+% subsection Definitions (end)
+
+\subsection{Lemmas}\label{sub:Lemmas} % (fold)
+\begin{theorem}[Lemma 1]
+    \[
+        \forall x \in V\ \delta_0 \left(x\right) \leq \delta_1 \left(x\right) \leq \dots
+    \]
+    \begin{proof}[Proof ]
+        In the course book
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[Lemma 2]
+    We will assume that the edge $\left(x, y\right)$ is a critical edge during the iterations
+    $i < j$ of the algorithm. Then $\delta_j \left(x\right) \geq \delta_i \left(x\right) + 2$
+
+    \begin{proof}[Proof ]
+        Let there be $i$, the iteration where $\left(x, y\right)$ is a critical edge,
+        which is to say \begin{align*}
+            f_i' \left(x, y\right) &= f_{i - 1}' \left(x, y\right) + \Delta_{f_{i - 1}', p_i} \left(x, y\right) \\
+                            &= f_{i - 1}' \left(x, y\right) + c_{f_{i - 1}'}' \left(x, y\right) \\
+                            &= f_{i - 1}' \left(y, y\right) + c' \left(x, y\right) - f_{i - 1}' \left(x, y\right) \\
+                            &= c' \left(x, y\right) \\
+        \end{align*}
+        and therefore, \begin{align*}
+            c_{f_i'}' \left(x, y\right) &= c' \left(x, y\right) - f_i' \left(x, y\right) \\
+                                        &= 0
+        \end{align*}
+        and $\left(x, y\right)$ won't be in $G_{f_i}'$. \\
+        Since $\left(x, y\right)$ appears in $G_{f_{j - 1}}'$, so there must be
+        an iteration $i < k < j$ such that $\left(y, x\right)$ is part of the
+        extended path in this iteration. \begin{align*}
+            \delta_j \left(x\right) &\stackrel{\text{Lemma 1} }{\geq} \delta_k \left(x\right) \\
+           \text{Since we chose the path and slightly more}  &= \delta_k \left(y\right) + 1 \\
+                                    &\stackrel{\text{Lemma 1} }{\geq} \delta_i \left(y\right) + 1 \\
+                                    &= \delta_i \left(x\right) + 1 + 1 \\
+        \text{Since we chose the shortest path to } y &= \delta_i \left(x\right) + 2 \\
+        \end{align*}
+    \end{proof}
+\end{theorem}
+% subsection Lemmas (end)
+
+\begin{theorem}[]
+    Given an input $N = \left(V, E, c, s, t\right)$, the algorithm of EK stops after at most
+    $\left|E\right|\left|V\right|$ iterations, and therefore the overall
+    runtime is $O \left(\left|V\right| \left|E\right| \left(\left|V\right| + \left|E\right|\right)\right)$
+    \begin{proof}[Proof]
+        In how many iterations can $\left(x, y\right)$ be a \textbf{critical edge}?
+        \[
+            \displaystyle\frac{\left|V\right| - 1}{2}
+        \]
+        The number of edges that can be critical is at most $2 \left|E\right|$, and from
+        here the number of iterations it at most \[
+            2 \left|E\right| \displaystyle\frac{\left|V - 1\right|}{2} \leq \left|E\right| \left|V\right|
+        \]
+    \end{proof}
+
+\end{theorem}
+
+% section Edmonds-Karp (end)
+
+\end{document}
