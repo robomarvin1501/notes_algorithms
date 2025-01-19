@@ -1,0 +1,373 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+
+\title{Lecture 23}
+\author{Gidon Rosalki}
+\date{2025-01-19}
+
+
+\begin{document}
+\maketitle
+\section{Fast Fourier Transformations and Discrete Fourier Transformations}\label{sec:Fast Fourier Transformations and Discrete Fourier Transformations} % (fold)
+\subsection{Algorithmic problem}\label{sub:Algorithmic problem} % (fold)
+\subsubsection{First problem}\label{sec:First problem} % (fold)
+We are given 2 sequences over some area \begin{align*}
+    \overline{x} &= x_1, \dots, x_n \\
+    \overline{y} &= y_1, \dots, y_{\displaystyle\frac{n}{10}} \\
+\end{align*}
+is $\overline{y}$ a sub-series of $\overline{x}$. The simple solution solves in $\Theta \left(n^2\right)$,
+but we want a solution of $O \left(n \log \left(n\right)\right)$. This is the only topic
+in the course where we will be required to find some specific polynomial time, and not just
+polynomial time.
+% subsubsection First problem (end)
+\subsubsection{Second problem}\label{sec:Second problem} % (fold)
+We are given 2 numbers of $n$ bits, how quickly can we multiply them? \begin{align*}
+    \overline{x} &= x_1 x_2 \dots x_n \\
+    \overline{y} &= y_1 y_2 \dots y_n
+\end{align*} The naive is once again $\Theta \left(n^2\right)$, but we are aiming for
+$O \left(n \log_2 \left(n\right)\right)$.
+% subsubsection Second problem (end)
+
+\subsubsection{Multiplying 2 polynomials}\label{sec: 2 polynomials} % (fold)
+Given 2 polynomials with a power less than $n$, we want to calculate their product.
+% subsubsection Multiplying 2 polynomials (end)
+% subsection Algorithmic problem (end)
+
+\subsection{Multiplying 2 polynomials}\label{sub:Multiplying 2 polynomials} % (fold)
+Given 2 polynomials with a power less than $n$, we want to calculate their product.
+We will give a simple recursive algorithm. The single fact that we will need is
+the existence of the complex numbers.
+% subsection Multiplying 2 polynomials (end)
+\subsection{Crypto}\label{sub:Crypto} % (fold)
+We will see a modern encryption technique which is solely based off the existence of
+prime numbers, and that there is a single way of representing a given number as a product of
+its prime factors.
+% subsection Crypto (end)
+% section Fast Fourier Transformations and Discrete Fourier Transformations (end)
+
+\section{Polynomials}\label{sec:Polynomials} % (fold)
+Let there be $\begin{bmatrix}
+    a_0, \\
+    \vdots, \\
+    a_n
+\end{bmatrix} \in \R^n$, a vector of length $n$ comprised of real numbers, defines
+a function from $\R$ to $\R$ that is a polynomial $p \left(x\right) = a_0 + a_1 x + \dots + a_{n - 1} x^{n - 1}$.
+The vectors $\begin{bmatrix}
+    a_0, \\
+    \vdots, \\
+    a_n
+\end{bmatrix}$ will be called the coefficient vector of $p$, or the coefficient representation of $p$. \\
+\subsection{Algorithmic problem}\label{sub:Algorithmic problem} % (fold)
+\textbf{Input:} A polynomial $p$ of power $\leq n - 1$ represented by its coefficients, and a point $x_0 \in \R$ \\
+\textbf{Output:} $p \left(x_0\right)$
+
+\subsubsection{Algorithm}\label{sec:Algorithm} % (fold)
+Let there be $\begin{bmatrix}
+    a_0, \\
+    \vdots, \\
+    a_n
+\end{bmatrix}$ a vector of coefficients of $p$. Then \[
+    p \left(x_0\right) = \displaystyle\sum_{k = 0}^{n - 1}a_k x_0^k = \left\langle \begin{bmatrix}
+        a_0, \\
+        \vdots, \\
+        a_{n - 1}
+    \end{bmatrix}, \begin{bmatrix}
+        1, \\
+        x_0, \\
+        \vdots, \\
+        x_0^{n - 1}
+    \end{bmatrix} \right\rangle
+\]
+We will calculate the vector $\begin{bmatrix}
+        1, \\
+        x_0, \\
+        \vdots, \\
+        x_0^{n - 1}
+\end{bmatrix}$ in $n - 1$ multiplications through multiplying the previous coordinate
+by $x_0$ in order to get the given coordinate we will calculate the inner product in $O \left(n\right)$,
+in total $O \left(n\right)$
+% subsubsection Algorithm (end)
+% subsection Algorithmic problem (end)
+\subsection{Additional problem - multiplying polynomials}\label{sub:Additional problem - multiplying polynomials} % (fold)
+\textbf{Input:} 2 polynomials $p, q$ of power $\leq n - 1$ represented by their vector coefficients. \\
+\textbf{Output:} the polynomial $r = p \cdot q$ of power $\leq 2n - 2$ as a vector of coefficients. \\
+\textbf{Algorithm:} Let there be $\begin{bmatrix}
+        a_0, \\
+        \vdots, \\
+        a_{n - 1}
+    \end{bmatrix}$, $\begin{bmatrix}
+        b_0, \\
+        \vdots, \\
+        b_{n - 1}
+    \end{bmatrix}$, coefficient vectors of $p$ and $q$, and $\begin{bmatrix}
+        c_0, \\
+        \vdots, \\
+        c_{2n - 2}
+    \end{bmatrix}$ the coefficient vector of $r$.
+It holds that \begin{align*}
+    c_0 &= a_0 b_0 \\
+    c_1 &= a_0 b_1 + a_1 b_0 \\
+        &\vdots \\
+    c_{n - 1} &= a_0 b_{n - 1} + \dots + a_{n - 1} b_0 \\
+              &\vdots \\
+    c_{2n - 2} &= a_{n - 1} b_{n - 1} \\
+\end{align*} This vector $c$ is the \textbf{convolution} of the vectors $a$ and $b$. The
+first row requires 1 multiplication, the second 2, and so on until $c_{n - 1}$, which requires
+$n$, and then begins to reduce again. In total this is $\Theta \left(n^2\right)$, which in this
+part of the course is problematic since we will work with very large values of $n$.
+% subsection Additional problem - multiplying polynomials (end)
+
+\subsection{Mathematical background}\label{sub:Mathematical background} % (fold)
+We will use $V_{n - 1}$ to be the vector field of all the polynomials with real coefficients
+of power $\leq n - 1$. \[
+    V_{n - 1} = \left\{\displaystyle\sum_{k = 0}^{n - 1}a_k x^k : a_0, \dots, a_{n - 1} \in \R\right\}
+\]
+$V_{n - 1}$ is the vector field of $n$ dimensions that is isomorphic to $\R^n$. \\
+The representation of the coefficients of the polynomial $p$ is suitable to the representation
+of $p$ by the basis of $V_{n - 1}$, where it is the basis of powers $1, x, x^2, \dots, x^{n - 1}$
+% subsection Mathematical background (end)
+
+\subsection{A different representation of polynomials}\label{sub:A different representation of polynomials} % (fold)
+It is known that a straight line is described by 2 points, or in other words $p \left(x\right) = ax + b$ is
+defined by its values at 2 different points. Similarly, a parabolic curve (polynomial of power $2$)
+is described by 3 points.
+
+\begin{definition}[]
+    Let there be $x_0, \dots, x_{n - 1}$, $n$ real different points. The value representation of the polynomial
+    $p \in V_{n - 1}$ is the vector $\begin{bmatrix}
+        p \left(x_0\right) \\
+        \vdots \\
+        p \left(x_{n - 1}\right)
+    \end{bmatrix}$
+\end{definition}
+
+\begin{theorem}[Lemma]
+    \begin{enumerate}
+        \item The values of the polynomial $p \in V_{n - 1}$ at the points $x_0, \dots, x_{n - 1}$
+            define $p$ in a singular manner
+        \item For every vector $\begin{bmatrix}
+            p_0 \\
+            \vdots \\
+            p_{n - 1}
+        \end{bmatrix} \in \R^n$ there exists a polynomial $p$, which is singular
+        such that $p \left(x_0\right) = p_0,\ p \left(x_1\right) = p_1,\dots,\ p \left(x_{n - 1}\right) = p_{n - 1}$
+    \end{enumerate}
+
+    \begin{proof}[Proof ]
+        Let there be $\begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1}
+        \end{bmatrix}$ the coefficient vector of the polynomial $p \in V_{n - 1}$.
+        We have seen that \begin{align*}
+            p \left(x_0\right) &= \left\langle \begin{bmatrix}
+                a_0 \\
+                \vdots \\
+                a_{n - 1}
+            \end{bmatrix}, \begin{bmatrix}
+                1 \\
+                x_0 \\
+                \vdots \\
+                x_0^{n - 1}
+            \end{bmatrix} \right\rangle  \\
+            p \left(x_k\right) &= \left\langle \begin{bmatrix}
+                a_0 \\
+                \vdots \\
+                a_{n - 1}
+            \end{bmatrix}, \begin{bmatrix}
+                1 \\
+                x_k \\
+                \vdots \\
+                x_k^{n - 1}
+            \end{bmatrix} \right\rangle
+        \end{align*}
+        where $0 \leq k \leq n - 1$
+        \begin{align*}
+            \begin{bmatrix}
+                p \left(x_0\right) \\
+                p \left(x_1\right) \\
+                \vdots \\
+                p \left(x_{n - 1}\right)
+            \end{bmatrix} &= \begin{bmatrix}
+                1 & x_0 & x_0^2 & \dots x_0^{n - 1} \\
+                1 & x_1 & x_1^2 & \dots x_1^{n - 1} \\
+                \vdots \\
+                1 & x_{n - 1} & x_{n - 1}^2 & \dots x_{n - 1}^{n - 1} \\
+            \end{bmatrix} \begin{bmatrix}
+                a_0 \\
+                a_1 \\
+                \vdots \\
+                a_{n - 1}
+            \end{bmatrix}
+        \end{align*}
+        Hey look! It's Vandermonde! Let us call the Vandermonde matrix $M$, which is
+        a matrix of size $n \times n$, and it is known that this matrix is invertible,
+        and we know that $det \left(M\right) = \displaystyle\Pi_{i < j}^{}\left(x_i - x_j\right)$.
+        Therefore we have got to the following conclusion: The values vector of $p$
+        is given from the vector of $p$ through multiplying by the invertible matrix $M$.
+        As a conclusion from this, the coefficient vector of the polynomial $p$ can
+        be made from its value vector by multiplying it by the inverse matrix $M^{-1}$
+        \begin{enumerate}
+            \item Let there be $p, q \in V_{n - 1}$ such that $\begin{bmatrix}
+                p \left(x_0\right) \\
+                \vdots \\
+                p \left(x_{n - 1}\right)
+            \end{bmatrix} = \begin{bmatrix}
+                q \left(x_0\right) \\
+                \vdots \\
+                q \left(x_{n - 1}\right)
+            \end{bmatrix}$. Let there be $\begin{bmatrix}
+                a_0 \\
+                \vdots \\
+                a_{n - 1}
+            \end{bmatrix}$ and $\begin{bmatrix}
+                b_0 \\
+                \vdots \\
+                b_{n - 1}
+            \end{bmatrix}$ the coefficient vectors of $p$ and $q$. \begin{align*}
+                    \begin{bmatrix}
+                        a_0 \\
+                        \vdots \\
+                        a_{n - 1}
+                    \end{bmatrix} &= M^{-1}\begin{bmatrix}
+                            p \left(x_0\right) \\
+                            \vdots \\
+                            p \left(x_{n - 1}\right)
+                        \end{bmatrix} \\
+                        &= M^{-1} \begin{bmatrix}
+                            q \left(x_0\right) \\
+                            \vdots \\
+                            q \left(x_{n - 1}\right)
+                        \end{bmatrix} \\
+                        &= M^{-1} \left(M \begin{bmatrix}
+                            b_0 \\
+                            \vdots \\
+                            b_{n - 1}
+                        \end{bmatrix}\right) \\
+                        &= \begin{bmatrix}
+                            b_0 \\
+                            \vdots \\
+                            b_{n - 1}
+                        \end{bmatrix} \\
+                \end{align*}
+            \item Let there be $\begin{bmatrix}
+                p_0 \\
+                \vdots \\
+                p_{n - 1}
+            \end{bmatrix} \in \R^n$. We will define $\begin{bmatrix}
+                        a_0 \\
+                        \vdots \\
+                        a_{n - 1}
+                    \end{bmatrix} = M^{-1} \begin{bmatrix}
+                            p_0 \\
+                            \vdots \\
+                            p_{n - 1}
+                        \end{bmatrix}$. We will define $p = \displaystyle\sum_{k = 0}^{n - 1}a_k x^k$. Then
+                        according to what we have seen \begin{align*}
+                            \begin{bmatrix}
+                                p \left(x_0\right) \\
+                                \vdots \\
+                                p \left(x_{n 0 1}\right)
+                            \end{bmatrix} &= M \begin{bmatrix}
+                                    a_0 \\
+                                    \vdots \\
+                                    a_{n - 1}
+                                \end{bmatrix} \\
+                                &= M \left(M^{-1}\begin{bmatrix}
+                                        p_0 \\
+                                        \vdots \\
+                                        p_{n - 1}
+                                    \end{bmatrix}\right) \\
+                                &= \begin{bmatrix}
+                                    p_0 \\
+                                    \vdots \\
+                                    p_{n - 1}
+                                \end{bmatrix}
+                        \end{align*}
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+
+\subsubsection{Multiplication through value representation}\label{sec:Multiplication through value representation} % (fold)
+We will set $n$ different real points: $x_0, \dots, x_{n - 1}$. \\
+\textbf{Input:} 2 polynomials $p, q \in V_{n - 1}$ represented by their values at these points. \\
+\textbf{Output:} The product polynomial $r = pq$ represented by the values at these points. \\
+\textbf{Algorithm:} We will calculate $r \left(x_k\right) = p \left(x_k\right) \cdot q \left(x_k\right)$
+where $0 \leq k \leq n- 1$. Runtime: $O \left(n\right)$
+% subsubsection Multiplication through value representation (end)
+% subsection A different representation of polynomials (end)
+
+\subsection{Value representation problem}\label{sub:Value representation problem} % (fold)
+\textbf{Input:} A polynomial $p \in V_{n - 1}$ in the representation of values at the
+points $x_0, \dots, x_{n - 1}$, $y \in \R : y \noting \left\{x_0, \dots, x_{n - 1}\right\}$. \\
+\textbf{Output:} $p \left(y\right)$ \\
+\textbf{One way:} We will find the coefficient vector of $p$ \[
+    \begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1}
+    \end{bmatrix} = M^{-1} \begin{bmatrix}
+        p \left(x_0\right) \\
+        \vdots \\
+        p \left(x_{n - 1}\right)
+    \end{bmatrix}
+\]
+This costs $\Omega \left(n^2\right)$, and we will calculate $p \left(y\right) = \displaystyle\sum_{k = 0}^{n 0 1}a_k y^k$,
+in $O \left(n\right)$, so in total $O \left(n^3\right)$
+% subsection Value representation problem (end)
+
+% section Polynomials (end)
+
+\section{Polynomial interpolation problem}\label{sec:Polynomial interpolation problem} % (fold)
+This section is not necessary for the exam, merely interesting. \\
+We will discuss Lagrange's solution to the above problem. Given $n$ pairs of points
+$\left(x_0, y_0\right), \dots, \left(x_{n - 1}, y_{n - 1}\right)$, according to what
+we have seen there exists a single polynomial $p$ of power $\leq n - 1$ such that $p \left(x_0\right) = y_0, \dots, p \left(x_{n - 1}\right) = y_{n - 1}$.
+Find the polynomial. \\
+
+We will define $n$ polynomials $L_0, \dots, L_{n - 1}$ with the following properties: \begin{align*}
+    L_m \left(x_k\right) &= \delta_{km} \\
+                         &= \begin{cases}
+                            1, &\text{ if }k = m\\
+                            0, &\text{ if } k \ne m
+                         \end{cases}
+\end{align*}
+It is true that \begin{align*}
+    L_m \left(x\right) &= \displaystyle\frac{\left(x - x_0\right) \left(x - x_1\right) \cdot \dots \cdot \left(x - x_{m - 1}\right) \left(x - x_{m + 1}\right) \cdot \dots \cdot \left(x - x_{n - 1}\right)}{\left(x_m - x_0\right) \left(x_m - x_1\right) \dots \left(x_m - x_{n - 1}\right)} \\
+                       &= \displaystyle\frac{\displaystyle\Pi_{k \ne m}^{}x - x_k}{\displaystyle\Pi_{k \ne m}^{}x_m - x_k}
+\end{align*}
+We will define \[
+    p = \displaystyle\sum_{k = 0}^{n - 1}y_k \cdot L_k
+\]
+% section Polynomial interpolation problem (end)
+
+
+\end{document}
