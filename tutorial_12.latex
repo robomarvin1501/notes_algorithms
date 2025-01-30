@@ -1,0 +1,230 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+
+\title{Tutorial 12}
+\author{Gidon Rosalki}
+\date{2025-01-30}
+
+
+\begin{document}
+\maketitle
+\section{Algorithms on numbers (RSA)}\label{sec:Algorithms on numbers (RSA)} % (fold)
+\subsection{Extended Euclidean algorithm}\label{sub:Extended Euclidean algorithm} % (fold)
+\subsubsection{Operations on algorithms}\label{sec:Operations on algorithms} % (fold)
+Let there be a numbers $n \in \N$. We may represent it as $\displaystyle\sum_{i = 0}^{\left\lceil \log \left(n\right) \right\rceil }b_i 2^i$. \\
+Let there be $a \geq b > 0 \in \N$, and let us write the length of the representation of $a$,
+as $k$, which is to say: $\log \left(a\right) \approx k$. \\
+
+\textbf{Addition/Subtraction:} $O \left(k\right)$ \\
+\textbf{Multiplication/Division:} $O \left(k^2\right)$ \\
+\textbf{Modulo:} $O \left(k^2\right)$
+
+\textbf{Division:} Let there be $a, b \in \N,\ a \geq b$, we will say that $b$ divides $a$,
+and write $a \mid b$ if there exists $c \in \N$ such that $a = c \cdot b$. \\
+\textbf{Division with remainder:} The division with remainder of $a$ by $b$
+is $a = c \cdot b + r$, where $c = \left\lfloor \displaystyle\frac{a}{b} \right\rfloor $. \\
+\textbf{Modulo:} $a \mod b = r = a - bc$ where $0 \leq r \leq b - 1$ \\
+\textbf{The greatest common divisor (GCD):} of $a, b \in \N$ let there be: \[
+    gcd \left(a, b\right) = \displaystyle\max_{} \left\{d \in \N : d \mid a \land d \mid b\right\}
+\]
+if $gcd \left(a, b\right) = 1$ then $a, b$ are not divisible. Some points: \begin{itemize}
+    \item $gcd \left(a, 0\right) = 0$
+    \item $gcd \left(0, 0\right) = NaN$
+\end{itemize}
+% subsubsection Operations on algorithms (end)
+
+\subsubsection{GCD}\label{sec:GCD} % (fold)
+\begin{theorem}[Lemma]
+    $gcd \left(a, b\right) = gcd \left(b, a \mod b\right)$, where $a, b \in \N_0$
+
+    \begin{proof}[Proof ]
+        Let $gcd \left(a, b\right) = d,\ gcd \left(b, a \mod b\right) = d'$. We want to
+        prove that $d' \leq d \land d \leq d'$.
+
+        $d \mid d'$: This implies that $d$ divides $a, b$, therefore: \begin{align*}
+            a &\stackrel{def}{=} k_1 \cdot d \\
+            b &\stackrel{def}{=} k_2 \cdot d \\
+            b &\stackrel{def}{=} k_3 \cdot d' \\
+            b &\stackrel{def}{=} k_4 \cdot d' \\
+        \end{align*}
+        Let us start using these.
+        \begin{align*}
+            c &= \left\lfloor \displaystyle\frac{a}{b} \right\rfloor \\
+            \implies a &= c \cdot b + a \mod b \\
+                       &= c \cdot k_3 d' + k_4 d' \\
+                       &= d' \left(c \cdot k_3 + k_4\right) \\
+                       &\implies d' \mid a \\
+        \end{align*}
+        Therefore $d'$ is a joint divisor of $a, b$. $d$ is the largest divisor, and therefore
+        $d \geq d'$.
+
+        \begin{align*}
+            a \mod b &= a - c \cdot b \\
+                     &= k_1 \cdot d - c \cdot k_2 d \\
+                     &= d \left(k_1 - c \cdot k_2\right) \\
+                     &\implies d \mid a \mod b
+        \end{align*}
+        $d$ divides $b$ from the definition, and therefore $d$ is a common divisor of $b$,
+        and $a \mod b$. $d'$ is the largest divisor, and therefore $d \leq d'$.
+    \end{proof}
+\end{theorem}
+
+\begin{theorem}[Lemma]
+    \[
+        gcd \left(a, b\right) = \displaystyle\min_{} \left\{z' : z = ax + by, : x, y \in \Z\right\}
+    \]
+    \begin{proof}[Proof ]
+        We will write $S = \left\{ax + by \geq 1 | x, y \in \Z\right\}$, and $z = \displaystyle\min_{} \left\{S\right\},\ t = gcd \left(a, b\right) $.
+
+        $t \mid z \left(t \leq z\right)$: \begin{align*}
+            z &= ax + by \\
+              &= \left(k_1 t\right)x + \left(k_2 t\right)y \\
+              &= t \left(k_1 x + k_2 y\right) \\
+            \implies t \cdot \overline{c} &= z \\
+            \implies t &\mid z \implies t \leq z \\
+        \end{align*}
+        ($t \geq 1, z \geq 1$, therefore $k_1x + k_2 y > 0$, and also $k_1 t + k_2 y \in \Z$,
+        therefore $k_1 x + k_2 y \in \N$)
+
+        $z \leq t$: We will suppose that $z \mid a, z \mid b$, and is therefore
+        a common divisor. As we saw earlier, $t \geq z$ \\
+        $z \leq a$: $a \in S$ since $x = 1, y = 0$ are possible. By definition $z \in S$,
+        and by definition $z = \displaystyle\min_{} \left\{S\right\} \leq a$. \\
+        Let us divide $a$ by $z$: \begin{align*}
+            a &= c \cdot z + r \\
+        \end{align*}
+        where $r = a \mod z$. We will show that $r = 0$, and get that $z \mid a$ by definition. \\
+        Let us assume that $r \ne 0, 1 \leq r \leq z - 1$. \begin{align*}
+            r &= a - c \cdot z \\
+              &= a - c \cdot \left(ax + by\right) \\
+              &= a \left(1 - cx\right) + \left(-y\right) b \\
+              &= ax_0 + by_0 \\
+            \implies r &\in S
+        \end{align*}
+        Since $z$ is minimal, $z \leq r$. On the other hand, $r = a \mod z$ which implies that
+        $z > z$, which is a contradiction. Therefore $r = 0$, which is to say that $a = c \cdot z$,
+        which is to say $z \mid a$.
+
+        In order to show the other direction, we may rely on symmetry, and we have proven both directions.
+    \end{proof}
+\end{theorem}
+% subsubsection GCD (end)
+
+\subsubsection{Extended Euclidean algorithm}\label{sec:Extended Euclidean algorithm} % (fold)
+\textbf{Input:} $a, b \in \N,\ a \geq b,\ a \geq 1$ \\
+\textbf{Output:} $g = gcd \left(a, b\right) \in \N \land x, y \left(\in \Z\right) : ax + by = g$ \\
+
+% \usepackage{algorithm,algorithmicx,algpseudocode}
+\begin{algorithm}[h]
+    \floatname{algorithm}{EE}
+    \algrenewcommand\algorithmicrequire{\textbf{Input: }}
+    \algrenewcommand\algorithmicensure{\textbf{Output: }}
+    \caption{}\label{alg:}
+    \begin{algorithmic}[1]
+        \Require $input$
+        \Ensure $output$
+        \If{$b = 0$}
+        \State return $\left(a, 1, 0\right)$
+        \Else
+        \State $\left(g', x', y'\right) = EE \left(b, a \mod b\right)$
+        \EndIf
+        \State \textbf{return} $\left(g', y', x' - y' \left\lfloor \displaystyle\frac{a}{b} \right\rfloor \right)$
+    \end{algorithmic}
+\end{algorithm}
+
+
+Naive algorithm: We will go from 1 until $b$, and check if the number divides $a$, and $b$.
+This takes $b$ iterations, however $b = 2^{\log \left(b\right)}$, so if $k = \log \left(b\right)$, then
+this takes $O \left(2^k\right)$.
+
+\begin{theorem}[]
+    The algorithm is correct, which is to say returns $\left(g, x, y\right)$ such that $g = ax + by = gcd \left(a, b\right)$
+
+    \begin{proof}[Proof ]
+        Induction on the number of recursive calls $= R$. \\
+        Base: No recursive calls: $R = 0$, so there are no calls. This occurs when
+        $b = 0$, so from the definition, $gcd \left(a, 0\right) = a$, and $a = 1 \cdot a + 0 \cdot 0 = a$. \\
+        Inductive step: Let us assume that the call $R - 1$ returns the correct output,
+        and we will prove for $R$. \\
+        From the assumption, $g, x', y'$ enable that
+        \begin{align*}
+            g' &= gcd \left(b, a \mod b\right) \\
+              &= x' \cdot b' + \left(a \mod b\right) y' \\
+        \end{align*}
+        From lemma 1 \begin{align*}
+            g' = gcd \left(a, b\right)
+        \end{align*}
+        and therefore returning $g'$ is correct. We want to show that
+        \begin{align*}
+            g' &= y' \cdot a + \left(x' - y' \left\lfloor \displaystyle\frac{a}{b} \right\rfloor \right)b  \\
+            a \mod b = a - \left\lfloor \displaystyle\frac{a}{b} \right\rfloor b \\
+            g' &= x' b + y' \left(a - \left\lfloor \displaystyle\frac{a}{b} \right\rfloor b\right) \\
+               &= y' a + \left(x' - \left\lfloor \displaystyle\frac{a}{b} \right\rfloor y' \right) b \\
+        \end{align*}
+        and so the recursive call returns a correct output.
+    \end{proof}
+\end{theorem}
+
+Runtime: A single iteration takes $O \left(k^2\right)$ where $k = \log \left(a\right)$.
+We will show that $a \mod b \leq \displaystyle\frac{a}{2}$. We will get that every 2 iterations,
+the numbers are smaller by a factor of $2$, and thus the maximum number of recursive calls is
+2 times the number of times that we need to divide $b$ by 2 to get to 0. \\
+Let us prove that $a \mod b \leq \displaystyle\frac{a}{2}$.
+\begin{itemize}
+    \item $b \leq \displaystyle\frac{a}{2}$: $0 \leq a \mod b \leq b - 1 < \displaystyle\frac{a}{2}$
+    \item $b > \displaystyle\frac{a}{2}$: $a \mod b = a - b < \displaystyle\frac{a}{2}$
+\end{itemize}
+The operation of dividing by two is simply $shiftright$, and we may perform it at most
+the length of the binary representation, and so $2 \log \left(b\right)$ is the maximum possible
+number of recursive calls. Therefore $O \left(k \cdot k^2\right) = O \left(k^3\right)$
+% subsubsection Extended Euclidean algorithm (end)
+
+% subsection Extended Euclidean algorithm (end)
+% section Algorithms on numbers (RSA) (end)
+
+\section{RSA}\label{sec:RSA} % (fold)
+Rivest-Shamir-Adleman. We are looking for two very large prime numbers $p, q$. Let $n = pq$.
+We will find $e$ has no common divisor with $LCM \left(\left(p - 1\right), \left(q - 1\right)\right)$.
+We will find $de = 1 \mod \left(p-1\right) \left(q - 1\right)$, and publish $d, n$.
+\begin{align*}
+    f \left(x\right) &= x^d \mod n = y \\
+    f^{-1} \left(y\right) &= y^e \mod n = x \\
+\end{align*}
+
+How does this relate to EE? Finding $d$. \begin{gather*}
+    EE \left(\left(p-1\right) \left(q - 1\right), e\right) \\
+    xe + y \left(p - 1\right) \left(q - 1\right) = 1 \\
+    xe = 1 \mod \left(p - 1\right) \left(q - 1\right) \\
+\end{gather*}
+So $x = d$, and we have found it.
+% section RSA (end)
+
+\end{document}

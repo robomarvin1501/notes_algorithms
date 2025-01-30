@@ -1,0 +1,259 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+
+\title{Tutorial 11}
+\author{Gidon Rosalki}
+\date{2025-01-23}
+
+
+\begin{document}
+\maketitle
+\section{FFT}\label{sec:FFT} % (fold)
+A polynomial of power $n - 1$: \begin{align*}
+    p \left(x\right) &= \displaystyle\sum_{i = 0}^{n - 1} a_i x^i \\
+                     &= \left\langle \begin{bmatrix}
+                        a_0 \\
+                        \vdots \\
+                        a_{n - 1}
+                     \end{bmatrix}, \begin{bmatrix}
+                        x^0 \\
+                        \vdots \\
+                        x^{n - 1}
+                     \end{bmatrix} \right\rangle \\
+\end{align*}
+which is called the coefficient representation of the polynomial. \\
+Value representation: We will say that $\left\{\left(x_i, y_i\right)\right\}_{i = 0}^{n - 1}$
+is the value representation of the polynomial $\forall i = 0 \dots n - 1:\ p \left(x_i\right) = y_i$.
+
+\begin{theorem}[Lagrangian algorithm]
+    For every set of $n$ points $\left\{\left(x_i, y_i\right)\right\}_{i = 0}^{n - 1}$
+    where all the $x$s are different, then there exists a single polynomial of
+    power $\leq n - 1$ such that $p \left(x_i\right) = y_i$ for every $i$.
+
+    \begin{proof}[Proof]
+        (Not exactly a proof, not written as such elsewhere) \\
+        Let there be the value representing vector \[
+            v = \left(p \left(x_0\right), \dots, p \left(x_{n - 1}\right)\right)
+        \]
+        So \[
+            v = V \begin{bmatrix}
+                a_0 \\
+                \vdots \\
+                a_{n - 1} \\
+            \end{bmatrix}
+        \]
+        Where $V$ is the Vandermonde matrix, which is invertible \textbf{if and only if}
+        $\forall i \ne j,\ x_i \ne x_j$. Since the Vandermonde matrix is of size
+        $n \times n$, the naive method to change representation is $O \left(n^2\right)$,
+        but perhaps we can do this in $O \left(n \log \left(n\right)\right)$? \\
+        Multiplying polynomials: Let there be $p \left(x\right), q \left(x\right)$,
+        we are given $x_0, \dots, x_{n - 1}$ at the beginning. \begin{align*}
+            p \left(x_0\right) q \left(x_0\right) &= p \cdot q \left(x_0\right) \implies O \left(n\right) \\
+            \begin{bmatrix}
+                a_0 \\
+                \vdots \\
+                a_{n - 1} \\
+            \end{bmatrix} \cdot \begin{bmatrix}
+                b_0 \\
+                \vdots \\
+                b_{n - 1} \\
+            \end{bmatrix} &= O \left(n^2\right)
+        \end{align*}
+        so, we would much rather calculate multiplication from the coefficient representation
+        than the value representation, but transferring between the representations
+        through multiplying by Vandermonde takes $O \left(n^2\right)$.
+    \end{proof}
+\end{theorem}
+% section FFT (end)
+
+\section{Convolution}\label{sec:Convolution} % (fold)
+\begin{definition}[Convolution (linear)]
+    Given $a = \left(a_0, \dots, a_{n - 1}\right),\ b = \left(b_0, \dots, b_{m - 1}\right)$,
+    then let $c = a * b = \left(c_0, \dots, c_{n + m - 2}\right)$,
+    where \[
+        c_i = \displaystyle\sum_{j = 0}^{i} a_j b_{i - j}
+    \]
+    and if an index does not exist, it is defined to be 0.
+\end{definition}
+
+\begin{example}[]
+    \begin{gather*}
+        a = \left(a_0, a_1, a_2\right) \\
+        b = \left(b_0, b_1\right) \\
+        c_0 = a_0 b_0 \\
+        c_1 = a_0 b_1 + b_0 a_1 \\
+        c_2 = a_1 b_1 + b_0 a_2 + \left(b_2 a_0 = 0\right) \\
+        c_3 = b_1 a_2 + \left(a_1 b_2 = 0\right) \\
+    \end{gather*}
+\end{example}
+
+Consider: \begin{align*}
+    \left(b_0 x^0 + b_1 x^1\right) \left(a_0 x^0 + a_1 x^1 + a_2 x^2\right) &= b_0 a_0 x^0 + \left(a_0 b_1 + a_1 b_0\right) x^1
+    + \left(b_1 a_1 + b_0 a_2\right)x^2 + \left(b_1 a_2\right)x^3 \\
+                                                                            &= c_0 x^0 + c_1 x^1 + c_2 x^2 + c_3 x^3 \\
+\end{align*}
+So we can see that multiplying polynomials is simply an instance of convolution!
+
+\subsection{Uses of convolution}\label{sub:Uses of convolution} % (fold)
+\subsubsection{Pattern matching}\label{sec:Pattern matching} % (fold)
+\textbf{Input:} 2 strings $s \in \left\{\pm 1\right\}^n,\ p \in \left\{\pm 1\right\}^m$,
+we will assume without loss of generality $m \leq n$ \\
+\textbf{Output:} Every index in $s$ where they start a continuous series of $p$ \\
+
+Example: \begin{align*}
+    s &= \left(1, -1, 1, 1, -1, 1\right) \\
+    p &= \left(1, -1, 1\right) \\
+    D = \left\{0, 3\right\} \\
+\end{align*}
+
+Naive solution: We may solve this by passing over all of $s$, and checking if $p$ appears: $O \left(nm\right)$ \\
+
+We will see a more efficient solution with FFT/convolution: \begin{align*}
+    s_0 p_0 + s_1 p_1 + s_2 p_2 = m
+\end{align*}
+So we know that there is an instance of $p$ at index $0$.\begin{align*}
+    s_3 p_0 + s_4 p_1 + s_5 p_2 = m
+\end{align*}
+This also holds true, but how do we get here from convolution?
+Let us consider
+\begin{align*}
+    s &= \left(1, -1, 1\right) \\
+    p &= \left(a, b, c\right) \\
+    \left(s * p\right)_0 &= 1 \cdot a \\
+    \left(s * p\right)_1 &= 1 \cdot b + \left(-1\right) \cdot a \\
+    \left(s * p\right)_2 &= 1 \cdot a + 1 \cdot c + \left(-1\right) \cdot b \\
+\end{align*}
+Notice that at $\left(s * p\right)_2$ that is the same as performing $s_0 p_0, \dots$
+on the \textbf{inverse} of $p$.
+
+\textbf{Efficient algorithm:} \begin{enumerate}
+    \item We will find $p^R$ where $\forall i = 0, \dots, m - 1\ p_i^R = p_{m - 1 - i}$: $O \left(m\right)$
+    \item We will find the convolution of $p^R$ with $s$, and call it $c$: We will use
+        a fast algorithm for multiplying polynomials based off FFT in $O \left(n \log \left(n\right)\right)$
+    \item We will define and return \begin{align*}
+            D = \left\{k : c_{k + m - 1} = m\right\}
+    \end{align*} $O \left(n + m\right)$
+\end{enumerate}
+Runtime: $O \left(m\right) + O \left(n \log \left(n\right)\right) + O \left(n + m\right) = O \left(n \log n\right)$
+Correctness: \begin{theorem}[]
+    $C_{k + m -1} = m \Leftrightarrow$ there exists a continuous $p$ at $s_k$ $\Leftrightarrow s_k s_{k + 1} \dots s_{k + m - 1} = p \Leftrightarrow
+    \forall i = 0 \dots m - 1\ s_{k + i} = p_i$
+    \begin{proof}[Proof ]
+        \begin{align*}
+            c_i &\stackrel{def}{=} \displaystyle\sum_{j = 0}^{i}s_j p^R_{i - j} \\
+            \implies c_{k + m - 1} &\stackrel{def}{=} \displaystyle\sum_{j = 0}^{k + m - 1}s_j p^R_{k + m - 1 - j} \\
+                               \text{Definition of } p^R\ &= \displaystyle\sum_{j = 0}^{k + m - 1}s_j p_{j - k} \\
+                                                          &= \displaystyle\sum_{j = 0}^{k}s_j p_{j - k} + \displaystyle\sum_{j = k}^{k + m - 1}s_j p_{j - k} \\
+                               \left(j \leq k - 1 \implies j - k < 0 \implies p_{j - k} = 0\right) &= 0 + \displaystyle\sum_{j = k}^{k + m - 1}s_j p_{j - k} \\
+                               \left(i = j - k\ j = i + k\right) &= \displaystyle\sum_{i = 0}^{m - 1}s_{i + k} p_i \\
+                               \implies c_{k + m - 1} &= \displaystyle\sum_{i = 0}^{m - 1}s_{i + k} p_i \\
+        \end{align*}
+        So our theorem is now \[
+            \displaystyle\sum_{i = 0}^{m - 1}s+{k + i} p_i = m \Leftrightarrow ...
+        \]
+        $s_{k i} p_i \in \left\{1, -1, 0\right\}$, from the definition of $s, p$ convolution.
+        The sum over $m$ variables therefore \[
+            \displaystyle\sum_{i = 0}^{m - 1} s_{k + i} p_i \leq m
+        \]
+        with equality when all the variables are $1$, which happens from the definitions
+        of $s,p$ when for all $i = 0, \dots, m - 1$ $s_{k + i} = p_i \ne 0$, which is the
+        definition of the continuous appearance of $p$ at the start $s_k$.
+    \end{proof}
+\end{theorem}
+% subsubsection Pattern matching (end)
+% subsection Uses of convolution (end)
+
+% section Convolution (end)
+
+\section{DFT - Discrete Fourier Transform}\label{sec:DFT - Discrete Fourier Transform} % (fold)
+Given a polynomial with the coefficient vector $\begin{bmatrix}
+    a_0 \\
+    \vdots \\
+    a_{n - 1} \\
+\end{bmatrix}$, then \[
+    DFT_n \left(\begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1} \\
+    \end{bmatrix}\right) = \begin{bmatrix}
+        p \left(\omega_n^0\right) \\
+        \vdots \\
+        p \left(\omega_n^{n - 1}\right) \\
+    \end{bmatrix}
+\] which is a representation of the $n$th roots of unity. \[
+    DFT_n \left(\begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1} \\
+    \end{bmatrix}\right) = F \begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1} \\
+    \end{bmatrix} = \begin{bmatrix}
+    \left(\omega_n^0\right)^0 & \dots & \left(\omega_n^0\right)^{n - 1} \\
+    \vdots & \ddots & \vdots \\
+    \left(\omega_n^{n - 1}\right)^0 & \dots & \left(\omega_n^{n - 1}\right)^{n - 1} \\
+    \end{bmatrix} \begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1} \\
+    \end{bmatrix}
+\] where \[
+    F_{ij} = \left(\omega_n^i\right)^j
+\]
+
+% section DFT - Discrete Fourier Transform (end)
+\section{FFT - Fast Fourier Transform}\label{sec:FFT - Fast Fourier Transform} % (fold)
+This is the algorithm for finding $DFT$ in $O \left(n \log \left(n\right)\right)$.
+
+\subsection{Polynomial multiplication}\label{sub:Polynomial multiplication} % (fold)
+\textbf{Input:} $p = \left(a_0, \dots, a_{n - 1}\right),\ q = \left(b_0, \dots, b_{n - 1}\right)$ \\
+\textbf{Output:} $qp = \left(c_0, \dots, c_{2n - 2}\right)$ \\
+Algorithm: \begin{enumerate}
+    \item We will bolster with $0$s $q,p$ to the smallest power of $2$ which
+        is greater than or equal to $2n - 1$, and call them $\overline{p}, \overline{q} \in \C^{2^k} : 2n - 1 \leq 2^k$
+    \item We will calculate $FFT \left(\overline{p}\right),\ FFT \left(\overline{q}\right)$,
+        and we have got the value representations
+    \item We will multiply value value, and get the value representation of $\overline{p} \overline{q}$
+    \item We will return the coefficient representation with $FFT^{-1}$: \[
+            q \cdot p = FFT^{-1} \left(FFT \left(\overline{p}\right) \cdot FFT \left(\overline{q}\right)\right)
+        \]
+\end{enumerate}
+Runtime: \begin{enumerate}
+    \item Bolstering: $O \left(n\right)$
+    \item FFT: $O \left(n \log \left(n\right)\right)$
+    \item Value value multiplication: $O \left(n\right)$
+    \item Inverse FFT: $O \left(n \log \left(n\right)\right)$
+\end{enumerate}
+Total: $O \left(n \log \left(n\right)\right)$
+% subsection Polynomial multiplication (end)
+% section FFT - Fast Fourier Transform (end)
+\end{document}

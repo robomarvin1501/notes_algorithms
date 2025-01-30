@@ -1,0 +1,193 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\C}{\ensuremath{\mathbb{C}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+
+\title{Lecture 24}
+\author{Gidon Rosalki}
+\date{2025-01-22}
+
+
+\begin{document}
+\maketitle
+
+\section{DFT and FFT, algorithms on polynomials}\label{sec:DFT and FFT, algorithms on polynomials} % (fold)
+We defined $V_{n - 1}$ as the set of all the polynomials of power $\leq n - 1$ with real coefficients.
+
+\subsection{Algorithmic problems}\label{sub:Algorithmic problems} % (fold)
+\begin{enumerate}
+    \item Value representation, takes $\Theta(n)$ through coefficient representation, and $\Theta(n^2)$ through value representation
+    \item Multiplying polynomials, takes $\Theta(n^2)$ through coefficient representation, and $\Theta(n)$ through value representation
+\end{enumerate}
+
+Idea: We will perform each operation in the suitable representation, which makes it
+more efficient. So how much does it cost to transfer between the representations? \\
+The value representation of the polynomial: We will choose $n$ different real points $X_0, \dots, X_{n - 1}$,
+and then the value representation of the polynomial $p \in V_{n - 1}$ at these points is the
+value vector \begin{align*}
+    \begin{bmatrix}
+        p \left(X_0\right) \\
+        \vdots \\
+        p \left(X_{n - 1}\right) \\
+    \end{bmatrix}
+\end{align*}
+The transfer between the representation $\begin{bmatrix}
+        p \left(X_0\right) \\
+        \vdots \\
+        p \left(X_{n - 1}\right) \\
+    \end{bmatrix} = M \begin{bmatrix}
+    a_0 \\
+    \vdots \\
+    a_{n - 1}
+\end{bmatrix}$, $M^{-1} \begin{bmatrix}
+        p \left(X_0\right) \\
+        \vdots \\
+        p \left(X_{n - 1}\right) \\
+    \end{bmatrix} = \begin{bmatrix}
+    a_0 \\
+    \vdots \\
+    a_{n - 1}
+\end{bmatrix} $ where \[
+det \left(M\right) = \displaystyle\Pi_{i < j}^{} \left(x_i - x_j\right) M = \text{Vandermonde}
+\]
+
+A more general version of the algorithmic problem: \begin{align*}
+V_{n - 1} \subseteq V_{n - 1}^\C = \text{All the polynomials of power } \leq n - 1 \text{ with complex coefficients}
+\end{align*}
+We will solve over this set both the algorithmic problems value representation,
+and polynomial multiplication in $O \left(n \log \left(n\right)\right)$.
+
+We will define the complex number \[
+    \omega_n = \cos \left(\displaystyle\frac{2\pi}{n}\right) + i \sin \left(\displaystyle\frac{2\pi}{n}\right)
+\]
+and theorise that $\omega_n^n = 1$, since \begin{align*}
+    \omega_n^n &= cos \left(n \cdot \displaystyle\frac{2\pi}{n}\right) + i \sin \left(n \cdot \displaystyle\frac{2\pi}{n}\right) \\
+               &= \cos \left(2\pi\right) + i \sin \left(2\pi\right) \\
+               &= 1 \\
+\end{align*}
+\begin{theorem}[Lemma]
+    For every $0 \leq k \leq n - 1$, the point $\omega_n^k$ is the only root of order $n$ for every
+    such different point.
+    \begin{proof}[Proof]
+        Every point \[
+            \omega_n^k = \cos \left(\displaystyle\frac{2 \pi k}{n}\right) + i \sin \left(\displaystyle\frac{2 \pi k}{n}\right)
+        \]
+        where $0 \leq k \leq n - 1$ are different from each other since their points
+        on the $x$ axis are different, and thus \begin{align*}
+            \left(\omega_n^k\right)^n &= \omega_n^{kn} \\
+                                      &= \left(\omega_n^n\right)^k \\
+                                      &= 1^k \\
+                                      &= 1
+        \end{align*}
+    \end{proof}
+\end{theorem}
+
+\begin{definition}[]
+    Let there be $n$ a natural number, and a vector $\begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1}
+    \end{bmatrix}$, a complex vector of length $n$. We wil define the polynomial
+    $p \in V_{n - 1}^{\C}$ to be the polynomial \[
+        p \left(z\right) = \displaystyle\sum_{k = 0}^{n - 1} a_k z^k
+    \]
+    and so the value vector of the polynomial on the roots of unity of order $n$
+    is \[
+        \begin{bmatrix}
+            p \left(1\right) \\
+            \vdots \\
+            p \left(\omega_n^{n - 1}\right)
+        \end{bmatrix}
+    \]
+    will be called the \textbf{Discrete Fourier Transformation} of \[
+        \begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1}
+        \end{bmatrix}
+    \]
+\end{definition}
+
+We will thus write \[
+        \begin{bmatrix}
+            p \left(1\right) \\
+            \vdots \\
+            p \left(\omega_n^{n - 1}\right)
+        \end{bmatrix} = DFT_n \begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1}
+        \end{bmatrix} = M \cdot \begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1}
+        \end{bmatrix}
+    \]
+    and in the other direction \[
+    \begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1}
+        \end{bmatrix} = DFT_n^{-1} \begin{bmatrix}
+            p \left(1\right) \\
+            \vdots \\
+            p \left(\omega_n^{n - 1}\right)
+        \end{bmatrix}
+    \]
+    which is the same as multiplying by $M^{-1}$
+
+
+\begin{theorem}[FFT]
+    Let there be $n$, a power of two, and $\begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1}
+    \end{bmatrix} \in \C^n$. Then we can find \[
+    DFT_n \begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1}
+        \end{bmatrix}
+    \]
+    in $O \left(n \log \left(n\right)\right)$. \\
+    Additionally, let there be $\begin{bmatrix}
+        p_0 \\
+        \vdots \\
+        p_{n - 1}
+    \end{bmatrix} \in \C^n$. Then we can find $DFT_n^{-1} \begin{bmatrix}
+        p_0 \\
+        \vdots \\
+        p_{n - 1}
+    \end{bmatrix}$ in $O \left(n \log \left(n\right)\right)$
+\end{theorem}
+% subsection Algorithmic problems (end)
+% section DFT and FFT, algorithms on polynomials (end)
+
+\end{document}

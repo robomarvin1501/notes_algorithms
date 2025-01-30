@@ -327,7 +327,7 @@ where $0 \leq k \leq n- 1$. Runtime: $O \left(n\right)$
 
 \subsection{Value representation problem}\label{sub:Value representation problem} % (fold)
 \textbf{Input:} A polynomial $p \in V_{n - 1}$ in the representation of values at the
-points $x_0, \dots, x_{n - 1}$, $y \in \R : y \noting \left\{x_0, \dots, x_{n - 1}\right\}$. \\
+points $x_0, \dots, x_{n - 1}$, $y \in \R : y \notin \left\{x_0, \dots, x_{n - 1}\right\}$. \\
 \textbf{Output:} $p \left(y\right)$ \\
 \textbf{One way:} We will find the coefficient vector of $p$ \[
     \begin{bmatrix}

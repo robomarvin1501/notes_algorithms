@@ -1,0 +1,426 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{blindtext}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{bbm}
+\graphicspath{ {./images/} }
+\usepackage[bottom=0.5cm, right=1.5cm, left=1.5cm, top=1.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{exercise}{Exercise}
+\newtheorem{example}{Example}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\newcommand{\Z}{\ensuremath{\mathbb{Z}}}
+\newcommand{\p}{\ensuremath{\mathbb{P}}}
+\newcommand{\E}{\ensuremath{\mathbb{E}}}
+\newcommand{\F}{\ensuremath{\mathcal{F}}}
+\newcommand{\1}{\ensuremath{\mathbbm{1}}}
+\newcommand{\B}{\ensuremath{\mathbbm{B}}}
+\newcommand{\C}{\ensuremath{\mathbbm{C}}}
+
+\title{Lecture 26}
+\author{Gidon Rosalki}
+\date{2025-01-29}
+
+
+\begin{document}
+\maketitle
+
+\section{FFT,DFT}\label{sec:FFT,DFT} % (fold)
+
+\begin{theorem}[FFT]
+    Let there be $n$, a power of two, and $\begin{bmatrix}
+        a_0 \\
+        \vdots \\
+        a_{n - 1}
+    \end{bmatrix} \in \C^n$. Then we can find \[
+    DFT_n \begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1}
+        \end{bmatrix}
+    \]
+    in $O \left(n \log \left(n\right)\right)$. \\
+    Additionally, let there be $\begin{bmatrix}
+        p_0 \\
+        \vdots \\
+        p_{n - 1}
+    \end{bmatrix} \in \C^n$. Then we can find $DFT_n^{-1} \begin{bmatrix}
+        p_0 \\
+        \vdots \\
+        p_{n - 1}
+    \end{bmatrix}$ in $O \left(n \log \left(n\right)\right)$
+
+    \begin{proof}[Proof intuition]
+        We saw that the change between coefficient representation, and value representation
+        of the polynomial $p$ at the points $z_0, \dots, z_{n - 1}$ is the multiplying by the
+        Vandermonde matrix. When the points $z_0, \dots, z_{n - 1}$ are the $n$th roots
+        of unity, which is to say $0 \leq k \leq n - 1\ z_k = \omega_n^k$ we will get
+        the matrix $M$ (Vandermonde) such that \[
+            M = \left(z_k^m\right)_{k,m : 0 \leq k,m \leq n - 1} = \left(\omega_n^{km}\right)_{k,m}
+        \]
+        Example: $n = 4$: $\omega_n = i$, so $\omega_n^0 = 1,\ \omega_n^1 = i,\ \omega_n^2 = -1,\ \omega_n^3 = -i$.
+        So \[
+            M_4 = \begin{bmatrix}
+                1 & 1 & 1 & 1 \\
+                1 & i & -1 & -i \\
+                1 & -1 & 1 & -1 \\
+                1 & -i & -1 & i \\
+            \end{bmatrix}
+        \]
+        Lemma: \[
+            M_n^{-1} = \displaystyle\frac{1}{n} \cdot \left(\omega_n^{-km}\right)_{k,m}
+        \]
+        Also \begin{gather*}
+            \begin{bmatrix}
+                A & B \\
+                A & -B
+            \end{bmatrix} \begin{bmatrix}
+                X \\
+                Y
+            \end{bmatrix} = \begin{bmatrix}
+                AX + BY \\
+                AX - BY
+            \end{bmatrix} \\
+            T \left(n\right) \leq 2 T \left(\displaystyle\frac{n}{2}\right) + O \left(n\right)
+        \end{gather*}
+        So if we count the rows and columns from 0, let us look for
+        sub matrices of the shape \[
+            M_2 = \begin{bmatrix}
+                1 & 1 \\
+                1 & -1
+            \end{bmatrix}
+        \]. So rows $0$ and $2$ of our matrix $M_4$ form 2 such matrices.
+        Additionally from rows $1$ and $3$, we may take the matrices \begin{gather*}
+            B = \begin{bmatrix}
+                1 & i \\
+                1 & -i
+            \end{bmatrix} \\
+            -B = \begin{bmatrix}
+                -1 & -i \\
+                -1 & i
+            \end{bmatrix} \\
+        \end{gather*}
+        So we have split up $M$ into the three required matrices, $A$ which appears twice
+        which is $M_2$, and $B$ and $-B$
+    \end{proof}
+    \begin{proof}[Proof]
+        Given a vector $\begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1} \\
+        \end{bmatrix} \in \C^n$, (where $n$ is a power of $2$), we want to find $\begin{bmatrix}
+            p \left(\omega_n^0\right) \\
+            \vdots \\
+            p \left(\omega_n^{n - 1}\right) \\
+        \end{bmatrix}$ in $O \left(n \log \left(n\right)\right)$ (when $p \left(z\right) = \displaystyle\sum_{k = 0}^{n - 1}a_k z^k$)
+
+        \begin{theorem}[Lemma]
+            Let $n$ be an even number, let $p \left(z\right) = \displaystyle\sum_{k = 0}^{n - 1}a_kz^k \in V_{n - 1}$.
+            We will define $p_0 \left(y\right) = \displaystyle\sum_{j = 0}^{\displaystyle\frac{n}{2} - 1}a_{2j}y^j$
+            and $p_1 \left(y\right) = \displaystyle\sum_{m = 0}^{\displaystyle\frac{n}{2} - 1}a_{2m + 1} y^m$.
+            So \[
+                p \left(z\right) = p_0 \left(z^2\right) + z p_1 \left(z^2\right)
+            \]
+            Example: $n = 4,\ p \left(z\right) = 2z^3 - 3z^2 + z + 1$
+            \begin{align*}
+                2z^3 - 3z^2 + z + 1 &= \left(-3z^2 + 1\right) + \left(2z^3 + z\right) \\
+                                    &= \left(-3x^2 + 1\right) + z \cdot \left(2z^2 + 1\right) \\
+                                    &= p_0 \left(z^2\right) + z \cdot p_1 \left(z^2\right) \\
+                p_0 \left(y\right) &= -3y + 1 \\
+                p_1 \left(y\right) &= 2y + 1 \\
+            \end{align*}
+
+            \begin{proof}[Proof ]
+                \begin{align*}
+                    p_0 \left(z^2\right) + z p_1 \left(z^2\right) &= \displaystyle\sum_{j = 0}^{\displaystyle\frac{n}{2} - 1} a_{2j} \left(z^2\right)^j + z \cdot \displaystyle\sum_{m = 0}^{\displaystyle\frac{n}{2} - 1}a_{2m + 1} \left(z^2\right)^m \\
+                                                                  &= \displaystyle\sum_{j = 0}^{\displaystyle\frac{n}{2} - 1} a_{2j} z^{2j} + \displaystyle\sum_{m = 0}^{\displaystyle\frac{n}{2} - 1}a_{2m + 1} z^{2m + 1} \\
+                                                                  &= \displaystyle\sum_{k = 0}^{n - 1}a_k z^k \\
+                                                                  &= p \left(z\right) \\
+                \end{align*}
+            \end{proof}
+        \end{theorem}
+
+        \begin{theorem}[Lemma]
+            Let there be $n$ an even number, then \begin{enumerate}
+                \item $\omega_n^2 = \omega_{\displaystyle\frac{n}{2}}$
+                \item For all $0 \leq j \leq \displaystyle\frac{n}{2} - 1$: $\left(\omega_n^j\right)^2 = \omega_{\displaystyle\frac{n}{2}}^j$,
+                    and also $\left(\omega_n^{\displaystyle\frac{n}{2} + j}\right)^2 = \omega_{\displaystyle\frac{n}{2}}^j$.
+                    In other words, when we raise the $n$th root of unity to the power
+                    of $2$, we pass twice on the $\displaystyle\frac{n}{2}$ roots of unity
+            \end{enumerate}
+
+            \begin{proof}[Proof ]
+                \begin{enumerate}
+                    \item $\omega_n = \cos \left(\displaystyle\frac{2\pi}{2}\right) + i \sin \left(\displaystyle\frac{2\pi}{2}\right)$.
+                        Therefore \begin{align*}
+                            \omega_n^2 &= \cos \left(\displaystyle\frac{2\pi}{\displaystyle\frac{n}{2}}\right) + i \sin \left(\displaystyle\frac{2\pi}{\displaystyle\frac{n}{2}}\right) \\
+                                       &= \omega_{\displaystyle\frac{n}{2}} \\
+                        \end{align*}
+                    \item For all $0 \leq j \leq \displaystyle\frac{n}{2} - 1$ it is true that
+                        \[\left(\omega_n^j\right)^2 = \omega_n^{2j} = \left(\omega_n^2\right)^j = \omega_{\displaystyle\frac{n}{2}}^j\]
+                        and so \[
+                            \left(\omega_n^{\displaystyle\frac{n}{2} + j}\right)^2 = \omega_n^{2 \left(\displaystyle\frac{n}{2} + j\right)} = \omega_n^n \cdot \omega_n^{2j} = \omega_{\displaystyle\frac{n}{2}}^j
+                        \]
+                \end{enumerate}
+            \end{proof}
+        \end{theorem}
+
+        We may now finally prove the theorem:
+        \begin{align*}
+            \begin{bmatrix}
+                p \left(\omega_n^0\right)\\
+                \vdots \\
+                p \left(\omega_n^{n - 1}\right) \\
+            \end{bmatrix} &= \begin{bmatrix}
+                p_0 \left(\left(\omega_n^0\right)^2\right) + \omega_n^0 \cdot p_1 \left(\left(\omega_n^0\right)^2\right) \\
+                \vdots \\
+                p_0 \left(\left(\omega_n^{n - 1}\right)^2\right) + \omega_n^{n - 1} \cdot p_1 \left(\left(\omega_n^{n - 1}\right)^2\right) \\
+            \end{bmatrix} \\
+            &= \begin{bmatrix}
+                p_0 \left(\left(\omega_n^0\right)^2\right) \\
+                \vdots \\
+                p_0 \left(\left(\omega_n^{n - 1}\right)^2\right) \\
+            \end{bmatrix} + \begin{bmatrix}
+                \omega_n^0 \\
+                \vdots \\
+                \omega_n^{n - 1} \\
+            \end{bmatrix} \bullet \begin{bmatrix}
+                p_1 \left(\left(\omega_n^0\right)^2\right) \\
+                \vdots \\
+                p_1 \left(\left(\omega_n^{n - 1}\right)^2\right) \\
+            \end{bmatrix} \text{Multiplying coordinate - coordinate} \\
+            &= \begin{bmatrix}
+                p_0 \left(\omega_{\displaystyle\frac{n}{2}}^0\right) \\
+                \vdots \\
+                p_0 \left(\omega_{\displaystyle\frac{n}{2}}^{\displaystyle\frac{n}{2} - 1}\right) \\
+                p_0 \left(\omega_{\displaystyle\frac{n}{2}}^0\right) \\
+                \vdots
+                p_0 \left(\omega_{\displaystyle\frac{n}{2}}^{\displaystyle\frac{n}{2} - 1}\right) \\
+            \end{bmatrix} + \begin{bmatrix}
+                \omega_n^0 \\
+                \vdots \\
+                \omega_n^{n - 1} \\
+            \end{bmatrix} \bullet \begin{bmatrix}
+                p_1 \left(\omega_{\displaystyle\frac{n}{2}}^0\right) \\
+                \vdots \\
+                p_1 \left(\omega_{\displaystyle\frac{n}{2}}^{\displaystyle\frac{n}{2} - 1}\right) \\
+                p_1 \left(\omega_{\displaystyle\frac{n}{2}}^0\right) \\
+                \vdots
+                p_1 \left(\omega_{\displaystyle\frac{n}{2}}^{\displaystyle\frac{n}{2} - 1}\right) \\
+            \end{bmatrix}
+        \end{align*}
+        We will note that $p_0$ is a polynomial of power $\displaystyle\frac{n}{2} - 1$, with
+        the coefficient vectors $\begin{bmatrix}
+            a_0 \\
+            a_2 \\
+            \vdots \\
+            a_{n - 2} \\
+        \end{bmatrix}$, and therefore the vector $\begin{bmatrix}
+            p_0 \left(\omega_{\displaystyle\frac{n}{2}}^0\right) \\
+            \vdots \\
+            p_0 \left(\omega_{\displaystyle\frac{n}{2}}^{\displaystyle\frac{n}{2} - 1}\right) \\
+        \end{bmatrix}$ which is the value vector of the polynomial $p_0$, of the $\displaystyle\frac{n}{2}$ roots of unity. \\
+        Therefore, from the definition of the DFT of order $\displaystyle\frac{n}{2}$ \[
+\begin{bmatrix}
+            p_0 \left(\omega_{\displaystyle\frac{n}{2}}^0\right) \\
+            \vdots \\
+            p_0 \left(\omega_{\displaystyle\frac{n}{2}}^{\displaystyle\frac{n}{2} - 1}\right) \\
+        \end{bmatrix} = DFT_{\displaystyle\frac{n}{2}} \begin{bmatrix}
+            a_0 \\
+            a_2 \\
+            \vdots \\
+            a_{n - 2} \\
+        \end{bmatrix}
+        \]
+        and similarly \[
+\begin{bmatrix}
+            p_2 \left(\omega_{\displaystyle\frac{n}{2}}^0\right) \\
+            \vdots \\
+            p_2 \left(\omega_{\displaystyle\frac{n}{2}}^{\displaystyle\frac{n}{2} - 1}\right) \\
+        \end{bmatrix} = DFT_{\displaystyle\frac{n}{2}} \begin{bmatrix}
+            a_1 \\
+            a_3 \\
+            \vdots \\
+            a_{n - 1} \\
+        \end{bmatrix}
+        \]
+        and therefore we have the equivalence \begin{align*}
+            DFT_n \begin{bmatrix}
+                a_0 \\
+                \vdots \\
+                a_{n - 1} \\
+            \end{bmatrix} &= \begin{bmatrix}
+                DFT_{\displaystyle\frac{n}{2}} \begin{bmatrix}
+                    a_0 \\
+                    a_2 \\
+                    \vdots \\
+                    a_{n - 2} \\
+                \end{bmatrix} \\
+                DFT_{\displaystyle\frac{n}{2}} \begin{bmatrix}
+                    a_0 \\
+                    a_2 \\
+                    \vdots \\
+                    a_{n - 2} \\
+                \end{bmatrix} \\
+            \end{bmatrix} + \begin{bmatrix}
+                \omega_n^0 \\
+                \vdots \\
+                \omega_n^{n - 1} \\
+            \end{bmatrix} \bullet \begin{bmatrix}
+            DFT_{\displaystyle\frac{n}{2}} \begin{bmatrix}
+                a_1 \\
+                a_3 \\
+                \vdots \\
+                a_{n - 1} \\
+            \end{bmatrix} \\
+                DFT_{\displaystyle\frac{n}{2}} \begin{bmatrix}
+                    a_1 \\
+                    a_3 \\
+                    \vdots \\
+                    a_{n - 1} \\
+            \end{bmatrix} \\
+            \end{bmatrix}
+        \end{align*}
+
+        This equivalence points towards a recursive method to find $DFT_n$. In order to find $DFT_n$,
+        it is sufficient to find two discrete Fourier transforms of order $\displaystyle\frac{n}{2}$,
+        and another $O \left(n\right)$ operations. Or: Let there be $T \left(n\right)$ , the runtime of
+        finding $DFT_n$. So, $T \left(n\right) \leq 2T \left(\displaystyle\frac{n}{2}\right) + 3n$,
+        where we need $n$ operations in order to find the bottom part of the operations on the right hand side, and another $n$
+        operations for multiplications, and $n$ for sums. The solution of the recursive inequality
+        is $T \left(n\right) \leq 3n \log \left(n\right) + O \left(n\right)$,
+        where the recursive basis is $n = 1$, where $DFT_1 \left(a\right)= a$. \\
+        This proves the first part of the FFT theorem, finding $DFT_n$ in time $O \left(n \log \left(n\right)\right)$.
+        The calculation in the opposite direction is very similar, and is based on the following
+        equivalence: Where $M_n = \left(\omega_n^{km}\right)$ enables that $M_n^{-1} = \displaystyle\frac{1}{n} \left(\omega_n^{-km}\right)$
+    \end{proof}
+\end{theorem}
+
+\subsection{Algorithm for fast polynomial multiplication in coefficient representation}\label{sub:Algorithm for fast polynomial multiplication in coefficient representation} % (fold)
+\textbf{Input:} 2 polynomials $p,q \in V_{n - 1}$, in coefficient representation. \\
+\textbf{Output:} The product $r = pq \in V_{2n - 2}$ in coefficient representation. \\
+
+Discussion: (This is \textbf{NOT} the solution, just pre-emptive discussion). \\
+Problems: \begin{itemize}
+    \item $n$ is not necessarily a power of 2.
+    \item We need to find the values of $r$
+        at at least $2n - 1$ points, and therefore also the values of $p, q$
+        at $2n - 1$ points at least.
+\end{itemize}
+
+
+\subsubsection{Algorithm}\label{sec:Algorithm} % (fold)
+Let there be $m$, the lowest power of $2$ such that $m \geq 2n - 1$.
+\begin{enumerate}
+    \item We will find the values of the polynomials $p, q$ at the $m$ roots of unity
+        as follows: Let there be $\begin{bmatrix}
+            a_0 \\
+            \vdots \\
+            a_{n - 1} \\
+        \end{bmatrix}$, and $\begin{bmatrix}
+            b_0 \\
+            \vdots \\
+            b_{n - 1} \\
+        \end{bmatrix}$, the coefficient vectors of $p$ and $q$. We will define
+        \[
+            \begin{bmatrix}
+                p_0 \\
+                \vdots \\
+                p_{m - 1} \\
+            \end{bmatrix} = DFT_m \begin{bmatrix}
+                a_0 \\
+                \vdots \\
+                a_{n - 1} \\
+                0 \\
+                \vdots \\
+                0
+            \end{bmatrix}
+        \]
+        and \[
+            \begin{bmatrix}
+                q_0 \\
+                \vdots \\
+                q_{m - 1} \\
+            \end{bmatrix} = DFT_m \begin{bmatrix}
+                b_0 \\
+                \vdots \\
+                b_{n - 1} \\
+                0 \\
+                \vdots \\
+                0
+            \end{bmatrix}
+        \]
+    \item We will calculate \[
+            \begin{bmatrix}
+                r_0 \\
+                \vdots \\
+                r_{m - 1} \\
+            \end{bmatrix} = \begin{bmatrix}
+                p_0q_0 \\
+                \vdots \\
+                p_{m - 1}q_{m - 1} \\
+            \end{bmatrix}
+        \]
+        Which is the value vector of $r = pq$ at the $m - 2$ roots of unity of order $m$
+    \item We will find the vector \[
+            \begin{bmatrix}
+                \overline{r}_0 \\
+                \vdots \\
+                \overline{r}_{m - 1} \\
+            \end{bmatrix} = DFT_m^{-1} \begin{bmatrix}
+                r_0 \\
+                \vdots \\
+                r_{m - 1} \\
+            \end{bmatrix}
+        \]
+    \item We return the vector \[
+            \begin{bmatrix}
+                c_0 \\
+                \vdots \\
+                c_{2n - 2} \\
+            \end{bmatrix} = \begin{bmatrix}
+                \overline{r}_0 \\
+                \vdots \\
+                \overline{r}_{2n - 2} \\
+            \end{bmatrix}
+        \]
+        which is the coefficient vector of $r$.
+\end{enumerate}
+
+\begin{theorem}[]
+    \begin{enumerate}
+        \item The algorithm returns the coefficients vector of $r$
+        \item The runtime is $O \left(n \log \left(n\right)\right)$
+    \end{enumerate}
+
+    \begin{proof}[Proof ]
+        \begin{enumerate}
+            \item LATER
+            \item The runtime of the algorithm: According to the FFT theorem,
+                this can be done in $O \left(m \log \left(m\right)\right)$.
+                According to the definition of $m$, $\displaystyle\frac{m}{2} < 2n - 1$.
+                Therefore $m < 4n - 2$, and therefore $O \left(m \log \left(m\right)\right) = O \left(n \log \left(n\right)\right)$.
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+% subsubsection Algorithm (end)
+
+
+% subsection Algorithm for fast polynomial multiplication in coefficient representation (end)
+
+% section FFT,DFT (end)
+
+\end{document}
