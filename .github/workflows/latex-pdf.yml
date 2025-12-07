@@ -1,0 +1,18 @@
+name: Compile LaTeX to PDF
+
+on:
+  push:
+    branches:
+      - master  # Adjust if needed
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
